@@ -119,9 +119,9 @@ export function ThemeIcon({theme, className}){
  return (
     <>
       {theme === "light" ? (
-        <Moon className = {`${global.themeBtns} ${className || ""}`} />
+        <Moon className = {`${global.themeBtnIcon} ${className || ""}`} />
       ) : (
-        <Sun className = {`${global.themeBtns} ${className || ""}`}/>
+        <Sun className = {`${global.themeBtnIcon} ${className || ""}`}/>
       )}
     </>
   );

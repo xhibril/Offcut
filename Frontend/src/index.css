@@ -10,11 +10,18 @@ body,
 }
 
 
+h1, h2, h3, h4, p, ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+}
+
 body {
   font-family: "Open Sans", sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
-
 }
 
 
@@ -37,4 +44,11 @@ input:focus {
   background: #888;
 
   border-radius: 3px;
+}
+
+
+@media (max-width: 1920px){
+  html {
+     font-size: clamp(14px, .83333vw, 18px); 
+  }
 }

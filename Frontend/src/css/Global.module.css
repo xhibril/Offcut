@@ -45,43 +45,44 @@
   flex: 1;
 }
 
-.themeBtns {
-  align-self: center;
-  cursor: pointer;
-  opacity: 0.8;
-}
+
 
 .container {
-  margin: 0 auto 8rem;
+  margin: 0 auto var(--space-lg);
   max-width: 75rem; /* 1200px*/
-  padding: 0 2rem;
+  padding: 0 var(--space-md);
 }
 
+
 .btn {
-  padding: 0.7rem 1.7rem;
+  padding: 0.75rem 1.75rem;
   cursor: pointer;
-  color: var(--color-text);
   transition: background-color 0.2s ease;
   font-size: medium;
-  border-radius: 0.2em;
+  border-radius: 0.15rem;
+  
   width: fit-content;
   border: none;
+  display: flex;
+  align-items: center;
 }
 
 .btnPrimary {
   background-color: var(--color-accent);
 }
 
-.btnSecondary {
-  background-color: var(--color-button-secondary);
-}
-
 .btnPrimary:hover {
   background-color: var(--color-accent-hover);
 }
 
+
+.btnSecondary {
+  background-color: var(--color-accent-secondary);
+}
+
+
 .btnSecondary:hover {
-  background-color: var(--color-button-secondary-hover);
+  background-color: var(--color-accent-hover-secondary);
 }
 
 .fullWidthBtn {
@@ -183,3 +184,17 @@
 }
 
 
+
+
+.themeBtn {
+  border:none;
+  background-color: transparent;
+}
+
+
+.themeBtnIcon {
+    align-self: center;
+  cursor: pointer;
+  opacity: 0.8;
+  width: 1.25rem;
+}

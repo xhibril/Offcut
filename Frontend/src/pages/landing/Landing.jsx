@@ -7,6 +7,7 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/landing/LandingHeader.jsx";
 import Footer from "../../components/landing/LandingFooter.jsx";
+import { RiFile2Fill } from "react-icons/ri";
 
 const effectSnippet = `const [value, setValue] = useState(0);
 const [isSaving, setIsSaving] = useState(false);
@@ -108,16 +109,15 @@ const sections = {
   },
 };
 
-export default function Landing({theme, setTheme}) {
+export default function Landing({ theme, setTheme }) {
   const [code, setCode] = useState(effectSnippet);
-  const detailsRef = useRef(null);
+  const [selectedCategory, setSelectedCategory] = useState("organize");
   const [title, setTitle] = useState("useEffect.js");
   const nav = useNavigate();
 
   return (
     <>
-
-<Header theme = {theme} setTheme = {setTheme} />
+      <Header theme={theme} setTheme={setTheme} />
       <main>
         <section>
           <div className={global.container}>
@@ -130,16 +130,16 @@ export default function Landing({theme, setTheme}) {
 
               <div className={styles.heroActions}>
                 <a
-                  className={`${global.btn} ${global.btnPrimary}`}
+                  className={`${global.btn} ${global.btnPrimary} ${styles.action}`}
                   onClick={() => nav("/dashboard")}
                 >
-                  Get started
+                  <span> Get started</span>
                 </a>
                 <a
-                  className={`${global.btn} ${global.btnSecondary}`}
+                  className={`${global.btn} ${global.btnSecondary} ${styles.action}`}
                   href="#features"
                 >
-                  Explore features
+                  <span> Explore features</span>
                 </a>
               </div>
             </div>
@@ -164,7 +164,7 @@ export default function Landing({theme, setTheme}) {
                       setCode(effectSnippet);
                     }}
                   >
-                    <SiJavascript className={styles.fileIcon} />
+                    <RiFile2Fill className={styles.fileIcon} />
                     <span>useEffect.js</span>
                   </li>
 
@@ -175,7 +175,7 @@ export default function Landing({theme, setTheme}) {
                       setCode(mergerSnippet);
                     }}
                   >
-                    <SiPython className={styles.fileIcon} />
+                    <RiFile2Fill className={styles.fileIcon} />
                     <span>Merger.py</span>
                   </li>
 
@@ -186,7 +186,7 @@ export default function Landing({theme, setTheme}) {
                       setCode(apiSnippet);
                     }}
                   >
-                    <SiJavascript className={styles.fileIcon} />
+                    <RiFile2Fill className={styles.fileIcon} />
                     <span>api.js</span>
                   </li>
 
@@ -197,7 +197,7 @@ export default function Landing({theme, setTheme}) {
                       setCode(javaSnippet);
                     }}
                   >
-                    <FaJava className={styles.fileIcon} />
+                    <RiFile2Fill className={styles.fileIcon} />
                     <span>App.java</span>
                   </li>
                 </ul>
@@ -216,7 +216,7 @@ export default function Landing({theme, setTheme}) {
             <h2 className={styles.sectionTitle}>ABOUT</h2>
 
             <div className={styles.aboutGrid}>
-              <article>
+              <article className={styles.aboutArticle}>
                 <h2>Why Offcut?</h2>
                 <p>
                   {`Offcut was made to make life a little easier for developers.
@@ -225,7 +225,7 @@ export default function Landing({theme, setTheme}) {
                 </p>
               </article>
 
-              <article>
+              <article className={styles.aboutArticle}>
                 <h2>The idea</h2>
                 <p>
                   {`Keep the interface simple, avoid unnecessary clutter, and
@@ -242,24 +242,14 @@ export default function Landing({theme, setTheme}) {
           <div className={global.container}>
             <h2 className={styles.sectionTitle}>FEATURES</h2>
 
-            <div className={styles.featuresLayout}>
-              <aside className={styles.featuresSideBar}>
-                <ul className={styles.featuresList}>
+            <div className={styles.features}>
+              <aside className={styles.featureSidebar}>
+                <ul className={styles.featuresCategory}>
                   {Object.entries(sections).map(([key, section]) => (
                     <li
                       key={key}
-                      onClick={(e) => {
-                        const container = detailsRef.current;
-                        const target = document.getElementById(
-                          `feature-${key}`,
-                        );
-
-                        container.scrollTo({
-                          top: target.offsetTop - container.offsetTop,
-                          behavior: "smooth",
-                        });
-                      }}
-                      className={styles.featuresItem}
+                      className={styles.categoryItem}
+                      onClick={() => setSelectedCategory(key)}
                     >
                       <span>{section.label}</span>
                       <span>{section.features.length}</span>
@@ -268,27 +258,17 @@ export default function Landing({theme, setTheme}) {
                 </ul>
               </aside>
 
-              <div className={styles.featuresDetailsList} ref={detailsRef}>
-                <div className={styles.featuresDetails}>
-                  {Object.entries(sections).map(([key, section]) => (
-                    <div
-                      className={styles.featuresDetailItemContainer}
-                      key={key}
-                      id={`feature-${key}`}
-                    >
-                      <h3 className = {styles.featureSectionTitle}>{section.label}</h3>
+              <div className={styles.featuresList}>
+                {sections[selectedCategory].features.map((f) => (
+                  <div key={f.title} className={styles.featureItem}>
+                    <h4>{f.title}</h4>
+                    <span>{f.desc}</span>
+                  </div>
+                ))}
 
-                      {section.features.map((f) => (
-                        <div
-                          key={f.title}
-                          className={styles.featuresDetailItem}
-                        >
-                          <h4>{f.title}</h4>
-                          <p>{f.desc}</p>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+                <div className={styles.categoryDetails}>
+                  <h3>{sections[selectedCategory].label}</h3>
+                  <span>{sections[selectedCategory].features.length}</span>
                 </div>
               </div>
             </div>
@@ -296,8 +276,7 @@ export default function Landing({theme, setTheme}) {
         </section>
       </main>
 
-      <Footer/>
-
+      <Footer />
     </>
   );
 }
