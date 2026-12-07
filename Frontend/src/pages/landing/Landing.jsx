@@ -248,7 +248,7 @@ export default function Landing({ theme, setTheme }) {
                   {Object.entries(sections).map(([key, section]) => (
                     <li
                       key={key}
-                      className={styles.categoryItem}
+                      className={`${styles.categoryItem} ${selectedCategory === key ? styles.selectedCategory : ""}`}
                       onClick={() => setSelectedCategory(key)}
                     >
                       <span>{section.label}</span>

@@ -3,30 +3,46 @@ import global from "../../css/Global.module.css";
 
 export default function Footer() {
   return (
-    <footer className={styles.footer}>
-      <div className={global.container}>
-        <div className={styles.footerTop}>
+    <div className={styles.footerContainer}>
+      <div className={`${global.container} ${styles.footer}`}>
+        <div className={styles.footerBrand}>
           <h2>OFFCUT</h2>
 
-          <div className={styles.footerLinks}>
+          <span>© {new Date().getFullYear()} Offcut. All rights reserved.</span>
+        </div>
+
+        <div className={styles.footerInfo}>
+         
+            <a target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+
+            <a target="_blank" rel="noopener noreferrer">
+              Contact
+            </a>
+
+            <a target="_blank" rel="noopener noreferrer">
+              Terms of Service
+            </a>
+
             <a
               href="https://github.com/xhibril"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Github
+              Privacy Policy
             </a>
-            <a href="mailto:contact@xhibril.dev" target="_blank">
-              Email
-            </a>
-          </div>
-        </div>
 
-        <div className={styles.footerBottom}>
-          <p>© 2026 Offcut. All rights reserved.</p>
-          <p>Personal project</p>
+            <a
+              href="https://github.com/xhibril"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Cookie Policy
+            </a>
+      
         </div>
       </div>
-    </footer>
+    </div>
   );
 }
