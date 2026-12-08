@@ -1,7 +1,10 @@
 import styles from "./LandingFooter.module.css";
 import global from "../../css/Global.module.css";
+import { useNavigate } from "react-router-dom";
 
 export default function Footer() {
+  const nav = useNavigate();
+
   return (
     <div className={styles.footerContainer}>
       <div className={`${global.container} ${styles.footer}`}>
@@ -13,20 +16,24 @@ export default function Footer() {
 
         <div className={styles.footerInfo}>
          
-            <a target="_blank" rel="noopener noreferrer">
+            <a   href="https://github.com/xhibril/Offcut"
+              target="_blank"
+              rel="noopener noreferrer">
               GitHub
             </a>
 
-            <a target="_blank" rel="noopener noreferrer">
+       
+        <a href="mailto:contact@useoffcut.online"
+            target="_blank" rel="noopener noreferrer">
               Contact
             </a>
 
-            <a target="_blank" rel="noopener noreferrer">
+            <a target="_blank" rel="noopener noreferrer" onClick={() => nav("/tos")}>
               Terms of Service
             </a>
 
             <a
-              href="https://github.com/xhibril"
+              onClick={() => nav("/privacy")}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -34,7 +41,7 @@ export default function Footer() {
             </a>
 
             <a
-              href="https://github.com/xhibril"
+              onClick={() => nav("/cookies")}
               target="_blank"
               rel="noopener noreferrer"
             >

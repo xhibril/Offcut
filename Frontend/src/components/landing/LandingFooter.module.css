@@ -2,6 +2,7 @@
   padding: var(--space-xs) 0;
   background-color: var(--color-bg-footer);
   color: var(--color-text-secondary);
+  width: 100%;
   display: flex;
   justify-content: center;
   align-self: center;

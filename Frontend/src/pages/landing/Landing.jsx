@@ -146,6 +146,7 @@ export default function Landing({ theme, setTheme }) {
 
             <div className={styles.preview}>
               <aside className={styles.previewFiles}>
+                
                 <ul className={styles.fileList}>
                   <li className={styles.fileItem}>
                     <Folder className={styles.folderIcon} />

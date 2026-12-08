@@ -1,24 +1,28 @@
-import { useState } from "react";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import "./App.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Landing from "./pages/landing/Landing.jsx";
 import Login from "./pages/auth/Login.jsx";
 import Signup from "./pages/auth/SignUp.jsx";
 import Notification from "./components/ui/Notification.jsx";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Default from "./components/layout/Default.jsx";
-import { useRef, useEffect } from "react";
-import VerifyEmail from "./pages/auth/VerifyEmail.jsx";
 import AuthGate from "./components/layout/AuthGate.jsx";
-import Dashboard from "./pages/dashboard/Dashboard.jsx";
-import PasswordReset from "./pages/auth/PasswordReset.jsx";
-import UpdateUsername from "./pages/account-settings/UpdateUsername.jsx";
-import UpdatePassword from "./pages/account-settings/UpdatePassword.jsx";
-import UpdateEmail from "./pages/account-settings/UpdateEmail.jsx";
-import DeleteAccount from "./pages/account-settings/DeleteAccount.jsx";
-import Support from "./pages/support/Support.jsx";
+import CookiesPolicy from "./pages/legal/Cookies.jsx";
+
+const Dashboard = lazy(() => import("./pages/dashboard/Dashboard.jsx"));
+const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail.jsx"));
+const PasswordReset = lazy(() => import("./pages/auth/PasswordReset.jsx"));
+const UpdateUsername = lazy(() => import("./pages/account-settings/UpdateUsername.jsx"));
+const UpdatePassword = lazy(() => import("./pages/account-settings/UpdatePassword.jsx"));
+const UpdateEmail = lazy(() => import("./pages/account-settings/UpdateEmail.jsx"));
+const DeleteAccount = lazy(() => import("./pages/account-settings/DeleteAccount.jsx"));
+const Support = lazy(() => import("./pages/support/Support.jsx"));
+const TermsOfService = lazy(() => import("./pages/legal/Terms.jsx"));
+const PrivacyPolicy = lazy(() => import("./pages/legal/Privacy.jsx"));
+
 
 function App() {
-
   const [theme, setTheme] = useState(
     () => localStorage.getItem("theme") ?? "light",
   );
@@ -94,52 +98,73 @@ function App() {
       <Notification message={message} type={type} key={id} />
 
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Landing theme = {theme} setTheme = {setTheme}/>}></Route>
-            <Route path = "/support" element = {<Support notify={notify}/>}></Route>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route
+              path="/"
+              element={<Landing theme={theme} setTheme={setTheme} />}
+            />
+            <Route path="/support" element={<Support notify={notify} />} />
 
-          <Route element={<Default />}>
-            <Route element={<AuthGate isAuth={auth.authenticated} />}>
+            <Route element={<Default />}>
+              <Route element={<AuthGate isAuth={auth.authenticated} />}>
+                <Route
+                  path="/login"
+                  element={<Login notify={notify} setAuth={setAuth} />}
+                />
+                <Route path="/signup" element={<Signup notify={notify} />} />
+                <Route
+                  path="/password/reset"
+                  element={<PasswordReset notify={notify} />}
+                />
+                <Route
+                  path="/verify/email"
+                  element={<VerifyEmail notify={notify} />}
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <Dashboard
+                      notify={notify}
+                      setAuth={setAuth}
+                      auth={auth}
+                      theme={theme}
+                      setTheme={setTheme}
+                    />
+                  }
+                />
+                <Route
+                  path="/account/profile"
+                  element={
+                    <UpdateUsername
+                      notify={notify}
+                      auth={auth}
+                      setAuth={setAuth}
+                    />
+                  }
+                />
+              </Route>
+
               <Route
-                path="/login"
-                element={<Login notify={notify} setAuth={setAuth} />}
-              ></Route>
-              <Route
-                path="/signup"
-                element={<Signup notify={notify} />}
-              ></Route>
-              <Route
-                path="/password/reset"
-                element={<PasswordReset notify={notify} />}
+                path="/account/password"
+                element={<UpdatePassword notify={notify} />}
               />
               <Route
-                path="/verify/email"
-                element={<VerifyEmail notify={notify} />}
-              ></Route>
-              <Route
-                path="/dashboard"
-                element={<Dashboard notify={notify} setAuth = {setAuth} auth = {auth} theme = {theme} setTheme = {setTheme}/>}
-              ></Route>
-
-
-              <Route path = "/account/profile"
-              element = {<UpdateUsername notify = {notify} auth = {auth} setAuth = {setAuth}/>}></Route>
+                path="/account/email"
+                element={<UpdateEmail notify={notify} setAuth={setAuth} />}
+              />
             </Route>
 
-            <Route path = "/account/password"
-            element = {<UpdatePassword notify={notify}/>}
+            <Route
+              path="/account/delete"
+              element={<DeleteAccount notify={notify} setAuth={setAuth} />}
             />
 
-            <Route path = "/account/email"
-            element = {<UpdateEmail notify = {notify} setAuth={setAuth}/>}/>
-          </Route>
-
-          <Route path = "/account/delete"
-          element ={<DeleteAccount notify={notify} setAuth={setAuth}/>}/>
-        </Routes>
-
-
-    
+            <Route path="/tos" element={<TermsOfService />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path = "/cookies" element={<CookiesPolicy/>}/>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </>
   );
