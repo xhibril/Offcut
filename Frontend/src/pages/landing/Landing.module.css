@@ -247,17 +247,17 @@
     text-align: center;
   }
 
-  .aboutGrid {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 2rem;
-  }
 
   .aboutArticle {
     margin: 0 auto;
   }
 }
 
+
+
+@media (max-width: 768px){
+
+}
 @media (max-width: 480px) {
   .preview {
     grid-template-columns: 1fr;
@@ -270,7 +270,11 @@
     min-width: 0;
     max-width: 100%;
   }
-
+    .aboutGrid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2rem;
+  }
 
 
   .fileList {

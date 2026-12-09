@@ -121,8 +121,7 @@ export default function Support({ notify, theme, setTheme }) {
   return (
     <main className={global.page}>
       <Header theme={theme} setTheme={setTheme} />
-
-      <div className={` ${global.container} ${styles.wrapper}`}>
+    <div className = {styles.supportContainer}>
         <div className={styles.support}>
           <section>
             <div className={styles.faqs}>
@@ -219,7 +218,7 @@ export default function Support({ notify, theme, setTheme }) {
               </form>
             </div>
           </section>
-        </div>
+      </div>
       </div>
 
       <Footer />

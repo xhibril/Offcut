@@ -1,15 +1,20 @@
-.wrapper {
+.supportContainer {
+  display: flex;
   flex: 1;
+
 }
 
 .support {
   display: flex;
-  justify-content: space-around;
-  gap: var(--space-xlg);
+  justify-content: center;
+  padding-top: var(--space-lg);
+  gap: var(--space-xxl);
+  flex: 1;
+  padding: 0 var(--space-md);
+  width: min(100%, 80rem);
 }
 
 .support section {
-  flex: 1 1 1 0;
   min-width: 0;
 }
 
@@ -81,6 +86,12 @@
   gap: var(--space-md);
 }
 
+.contactHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
 .formGroup {
   display: flex;
   gap: var(--space-2xs);
@@ -112,6 +123,7 @@
   .support {
     flex-direction: column;
     align-items: center;
+    gap: var(--space-md);
   }
 
   .faqs,
