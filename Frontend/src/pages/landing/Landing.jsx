@@ -118,7 +118,7 @@ export default function Landing({ theme, setTheme }) {
   return (
     <>
       <Header theme={theme} setTheme={setTheme} />
-      <main>
+      <main className = {styles.landingContainer}>
         <section>
           <div className={global.container}>
             <div className={styles.heroContent}>

@@ -56,7 +56,7 @@
 
 
 .container {
-  margin: 0 auto var(--space-lg);
+  margin: 0 auto;
   max-width: 75rem; /* 1200px*/
   padding: 0 var(--space-md);
    width: 100%;

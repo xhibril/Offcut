@@ -104,7 +104,7 @@ function App() {
               path="/"
               element={<Landing theme={theme} setTheme={setTheme} />}
             />
-            <Route path="/support" element={<Support notify={notify} />} />
+            <Route path="/support" element={<Support notify={notify} theme = {theme} setTheme={setTheme} />} />
 
             <Route element={<Default />}>
               <Route element={<AuthGate isAuth={auth.authenticated} />}>
@@ -160,9 +160,9 @@ function App() {
               element={<DeleteAccount notify={notify} setAuth={setAuth} />}
             />
 
-            <Route path="/tos" element={<TermsOfService />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path = "/cookies" element={<CookiesPolicy/>}/>
+            <Route path="/tos" element={<TermsOfService theme = {theme} setTheme = {setTheme}/>} />
+            <Route path="/privacy" element={<PrivacyPolicy theme = {theme} setTheme = {setTheme}/>} />
+            <Route path = "/cookies" element={<CookiesPolicy theme = {theme} setTheme = {setTheme}/>}/>
           </Routes>
         </Suspense>
       </BrowserRouter>

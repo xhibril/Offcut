@@ -3,10 +3,10 @@ import Footer from "../../components/landing/LandingFooter";
 import global from "../../css/Global.module.css";
 import styles from "./Legal.module.css";
 
-export default function TermsOfService() {
+export default function TermsOfService({theme, setTheme}) {
   return (
     <main className={global.page}>
-      <Header />
+      <Header theme = {theme} setTheme={setTheme}/>
 
       <div className={`${global.container} ${styles.legalContainer}`}>
         <section>

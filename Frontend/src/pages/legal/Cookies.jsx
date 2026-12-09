@@ -4,10 +4,10 @@ import styles from "./Legal.module.css";
 import Header from "../../components/landing/LandingHeader";
 import Footer from "../../components/landing/LandingFooter";
 
-export default function CookiesPolicy() {
+export default function CookiesPolicy({theme, setTheme}) {
   return (
     <main className={global.page}>
-      <Header />
+      <Header theme = {theme} setTheme={setTheme}/>
 
       <div className={`${global.container} ${styles.legalContainer}`}>
         <section>

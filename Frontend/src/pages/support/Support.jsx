@@ -52,7 +52,7 @@ const faqs = [
   },
 ];
 
-export default function Support({ notify }) {
+export default function Support({ notify, theme, setTheme }) {
   const [activeIndex, setActiveIndex] = useState(null);
 
   const [name, setName] = useState("");
@@ -83,11 +83,16 @@ export default function Support({ notify }) {
     try {
       setIsLoading(true);
 
-      const res = await apiFetch("/support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, subject, email, message }),
-      }, notify, nav);
+      const res = await apiFetch(
+        "/support",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, subject, email, message }),
+        },
+        notify,
+        nav,
+      );
 
       if (!res) {
         return;
@@ -114,114 +119,110 @@ export default function Support({ notify }) {
   }
 
   return (
-    <>
-      <Header />
+    <main className={global.page}>
+      <Header theme={theme} setTheme={setTheme} />
 
-      <main>
-        <div className={styles.supportLayout}>
+      <div className={` ${global.container} ${styles.wrapper}`}>
+        <div className={styles.support}>
           <section>
-            <div className={global.container}>
-              <div className={styles.faqs}>
-                <h1>FAQS</h1>
+            <div className={styles.faqs}>
+              <h1>FAQS</h1>
 
-                <ul className={styles.questionsList}>
-                  {faqs.map((faq, index) => (
-                    <li
-                      className={styles.questionItem}
-                      key={index}
-                      onClick={() =>
-                        setActiveIndex(activeIndex === index ? null : index)
-                      }
-                    >
-                      <div className={styles.questionItemTop}>
-                        <h3 className={styles.question}>{faq.question}</h3>
+              <ul className={styles.questionsList}>
+                {faqs.map((faq, index) => (
+                  <li
+                    className={styles.questionItem}
+                    key={index}
+                    onClick={() =>
+                      setActiveIndex(activeIndex === index ? null : index)
+                    }
+                  >
+                    <div className={styles.questionItemTop}>
+                      <h3 className={styles.question}>{faq.question}</h3>
 
-                        {activeIndex === index ? (
-                          <ChevronUp className={styles.arrow} />
-                        ) : (
-                          <ChevronDown className={styles.arrow} />
-                        )}
-                      </div>
-
-                      {activeIndex === index && (
-                        <p className={`${styles.answer} ${styles.toggle}`}>
-                          {faq.answer}
-                        </p>
+                      {activeIndex === index ? (
+                        <ChevronUp className={styles.arrow} />
+                      ) : (
+                        <ChevronDown className={styles.arrow} />
                       )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                    </div>
+
+                    {activeIndex === index && (
+                      <p className={`${styles.answer} ${styles.toggle}`}>
+                        {faq.answer}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
           <section>
-            <div className={global.container}>
-              <div className={styles.contact}>
-                <header className={styles.contactHeader}>
-                  <h1>Still need more help?</h1>
-                  <p>Feel free to send a message</p>
-                </header>
-                <form
-                  className={styles.contactForm}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    sumbitTicket();
-                  }}
+            <div className={styles.contact}>
+              <header className={styles.contactHeader}>
+                <h1>Still need more help?</h1>
+                <p>Feel free to send a message</p>
+              </header>
+              <form
+                className={styles.contactForm}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sumbitTicket();
+                }}
+              >
+                <div className={styles.formGroupContainer}>
+                  <div className={styles.formGroup}>
+                    <label>Name</label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Email</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Subject</label>
+                  <input
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Message</label>
+                  <input
+                    type="text"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className={`${global.btn} ${global.btnPrimary} ${styles.btn}`}
+                  disabled={isLoading}
                 >
-                  <div className={styles.formGroupContainer}>
-                    <div className={styles.formGroup}>
-                      <label>Name</label>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </div>
-
-                    <div className={styles.formGroup}>
-                      <label>Email</label>
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.formGroup}>
-                    <label>Subject</label>
-                    <input
-                      type="text"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                    />
-                  </div>
-
-                  <div className={styles.formGroup}>
-                    <label>Message</label>
-                    <input
-                      type="text"
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className={`${global.btn} ${global.btnPrimary} ${styles.btn}`}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Sending..." : "Send message"}
-                  </button>
-                </form>
-              </div>
+                  {isLoading ? "Sending..." : "Send message"}
+                </button>
+              </form>
             </div>
           </section>
         </div>
-      </main>
+      </div>
 
       <Footer />
-    </>
+    </main>
   );
 }

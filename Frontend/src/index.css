@@ -18,6 +18,14 @@ ul {
   padding: 0;
 }
 
+section {
+  scroll-margin-top: 5rem;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
 
 
 

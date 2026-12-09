@@ -1,5 +1,8 @@
-section {
-  scroll-margin-top: 5rem;
+.landingContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
 }
 
 .heroContent {

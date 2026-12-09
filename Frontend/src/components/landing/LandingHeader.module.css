@@ -29,6 +29,7 @@
   gap: 0.5rem;
 }
 
+
 .logo {
   height: 2rem;
   width: auto;
@@ -113,18 +114,18 @@
     padding: 0 var(--space-sm);
   }
 
-  .headerBrand {
-    display: none;
-  }
+
+ 
 }
 
 @media (max-width: 480px) {
   .headerContainer {
-    height: 6rem;
+    height: 8.5rem;
+    padding-top: var(--space-2xs);
   }
 
   .headerSpacer {
-    height: 7rem;
+    height: 8.5rem;
   }
 
   .headerTop {

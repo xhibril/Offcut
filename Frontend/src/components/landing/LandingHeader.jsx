@@ -25,6 +25,7 @@ export default function Header({ theme, setTheme }) {
       <header className={styles.headerContainer}>
   
           <div className={`${styles.headerTop} ${global.container}`}>
+         
             <div className={styles.headerBrand}>
               <OffcutLogo className={styles.logo} />
               <h1 onClick={() => nav("/")}>OFFCUT</h1>
@@ -37,6 +38,7 @@ export default function Header({ theme, setTheme }) {
                 <a onClick={() => nav("/support")}>Support</a>
               </nav>
             </div>
+        
 
             <div className={styles.headerActions}>
               <button
