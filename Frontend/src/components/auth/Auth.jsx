@@ -14,6 +14,7 @@ import {
 import global from "../../css/Global.module.css";
 import styles from "./Auth.module.css";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 export default function Auth({ mode, notify, setAuth }) {
   const [email, setEmail] = useState("");
@@ -118,11 +119,9 @@ export default function Auth({ mode, notify, setAuth }) {
   }
 
   return (
-    <>
-      <div className={global.mainContainer}>
-  
+      <main className={global.formPage}>
         <form
-          className={`${global.formCard} ${global.glassyBackground}`}
+          className={global.formCard}
           onSubmit={(e) => {
             e.preventDefault();
             submitCredentials(isLogin ? "/login" : "/signup");
@@ -145,16 +144,20 @@ export default function Auth({ mode, notify, setAuth }) {
             title={"Password"}
           />
 
-          <div className={styles.remember}>
+          <label className={styles.remember}>
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
             />
-            <p>Remember me</p>
-          </div>
+            <span>Remember me</span>
+          </label>
 
-          <button className={`${global.btn} ${global.btnPrimary} ${global.fullWidthBtn}`} type="submit" disabled={isLoading}>
+          <button
+            className={`${global.btn} ${global.btnPrimary} ${global.fullWidthBtn}`}
+            type="submit"
+            disabled={isLoading}
+          >
             {isLoading ? "Loading..." : isLogin ? "Login" : "Sign up"}
           </button>
 
@@ -164,6 +167,13 @@ export default function Auth({ mode, notify, setAuth }) {
             </a>
           )}
 
+          {!isLogin && (
+            <p className={styles.legal}>
+              By signing up, you agree to our{" "}
+              <Link to="/terms">Terms of Service</Link> and{" "}
+              <Link to="/privacy">Privacy Policy</Link>.
+            </p>
+          )}
           {isLogin ? (
             <div className={styles.redirect}>
               <p>Don't have an account? </p>
@@ -176,8 +186,7 @@ export default function Auth({ mode, notify, setAuth }) {
             </div>
           )}
         </form>
-        </div>
+      </main>
 
-    </>
   );
 }

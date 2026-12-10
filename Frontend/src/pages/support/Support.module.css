@@ -1,7 +1,6 @@
 .supportContainer {
   display: flex;
   flex: 1;
-
 }
 
 .support {
@@ -105,7 +104,7 @@
   background: transparent;
   border-radius: 0;
   width: 100%;
-  padding: 10px 0;
+  padding: .5rem 0;
 }
 
 .formGroupContainer {

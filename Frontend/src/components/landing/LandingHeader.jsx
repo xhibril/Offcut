@@ -52,7 +52,9 @@ export default function Header({ theme, setTheme }) {
 
     window.addEventListener("click", closeMobileMenu);
 
-    return () => {window.removeEventListener("click", closeMobileMenu)};
+    return () => {
+      window.removeEventListener("click", closeMobileMenu);
+    };
   }, []);
 
   return (
@@ -82,7 +84,7 @@ export default function Header({ theme, setTheme }) {
                 </a>
 
                 <button
-                  className={global.themeBtn}
+                  className={`${global.themeBtn} ${styles.themeBtn}`}
                   onClick={() => setTheme(theme === "light" ? "dark" : "light")}
                 >
                   <ThemeIcon theme={theme} />
@@ -109,7 +111,7 @@ export default function Header({ theme, setTheme }) {
 
               <div className={styles.headerActions}>
                 <button
-                  className={global.themeBtn}
+                  className={`${global.themeBtn} ${styles.themeBtn}`}
                   onClick={() => setTheme(theme === "light" ? "dark" : "light")}
                 >
                   <ThemeIcon theme={theme} />

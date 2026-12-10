@@ -28,7 +28,7 @@ export default function Footer() {
               Contact
             </a>
 
-            <a target="_blank" rel="noopener noreferrer" onClick={() => nav("/tos")}>
+            <a target="_blank" rel="noopener noreferrer" onClick={() => nav("/terms")}>
               Terms of Service
             </a>
 

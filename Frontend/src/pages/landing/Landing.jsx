@@ -1,9 +1,7 @@
 import styles from "./Landing.module.css";
 import global from "../../css/Global.module.css";
 import { Folder } from "lucide-react";
-import { SiPython, SiJavascript } from "react-icons/si";
-import { FaJava } from "react-icons/fa";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/landing/LandingHeader.jsx";
 import Footer from "../../components/landing/LandingFooter.jsx";
@@ -59,33 +57,14 @@ const sections = {
     label: "Organize",
     features: [
       {
-        title: "Folders & nesting",
-        desc: "Folders inside folders, like your file tree.",
+        title: "Works like Windows",
+        desc: "Drag, drop and organize files and folders just like on Windows, and more.",
       },
-      { title: "Tags", desc: "Label snippets and filter by them." },
       { title: "Favorites", desc: "Star the ones you use all the time." },
-      {
-        title: "Pin to top",
-        desc: "Keep a few snippets above the rest of a folder.",
-      },
-      { title: "Drag & drop", desc: "Move snippets between folders." },
-    ],
-  },
-
-  search: {
-    label: "Search",
-    features: [
+      { title: "Tags", desc: "Label snippets and filter by them." },
       {
         title: "Instant search",
-        desc: "Find by title, code or tag as you type.",
-      },
-      {
-        title: "Filter by language",
-        desc: "Show only Python, only React, and so on.",
-      },
-      {
-        title: "Recent snippets",
-        desc: "The last ones you opened or copied.",
+        desc: "Find by title or tag as you type.",
       },
     ],
   },
@@ -98,12 +77,13 @@ const sections = {
         desc: "Snippets are stored on the server, not in your browser, so clearing your cache won't delete them.",
       },
       {
-        title: "Login from anywhere",
-        desc: "Log in on any device and your whole library is there.",
-      },
-      {
         title: "Export your data",
-        desc: "Download everything as JSON whenever you want.",
+        desc: "Download everything whenever you want.",
+      },
+
+      {
+        title: "Delete anytime",
+        desc: "Deleting your account removes all your data immediately.",
       },
     ],
   },
@@ -118,7 +98,7 @@ export default function Landing({ theme, setTheme }) {
   return (
     <>
       <Header theme={theme} setTheme={setTheme} />
-      <main className = {styles.landingContainer}>
+      <main className={styles.landingContainer}>
         <section>
           <div className={global.container}>
             <div className={styles.heroContent}>
@@ -146,7 +126,6 @@ export default function Landing({ theme, setTheme }) {
 
             <div className={styles.preview}>
               <aside className={styles.previewFiles}>
-                
                 <ul className={styles.fileList}>
                   <li className={styles.fileItem}>
                     <Folder className={styles.folderIcon} />
@@ -276,7 +255,6 @@ export default function Landing({ theme, setTheme }) {
           </div>
         </section>
       </main>
-
       <Footer />
     </>
   );

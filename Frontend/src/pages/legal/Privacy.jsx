@@ -100,7 +100,7 @@ export default function PrivacyPolicy({theme, setTheme}) {
               rel="noopener noreferrer"
               href="https://www.idp.al"
             >
-              idp.al
+              (idp.al)
             </a>{" "}
             or your local data protection authority.
           </p>
@@ -108,8 +108,7 @@ export default function PrivacyPolicy({theme, setTheme}) {
         <section>
           <h2>Age and changes</h2>
           <p>
-            Offcut is not for anyone under 16. I will update this page if how I
-            handle data changes.
+            Offcut is not for anyone under 16. I will update this page if the way I handle data changes.
           </p>
         </section>
       </div>

@@ -10,45 +10,46 @@ import { useNavigate } from "react-router-dom";
 
 const faqs = [
   {
-    question: "What happens to my snippets if I delete my account?",
-    answer: "Your snippets alongside all your data will be deleted.",
+    question: "What happens to my data if I delete my account?",
+    answer: "Your account alongside all your data will be deleted immediately.",
   },
 
   {
-    question: "Can I restore a snippet after deleting it?",
-    answer: "A snippet can be restored within 30 days after being deleted.",
+    question: "Can I restore a folder or file after deleting it?",
+    answer:
+      "A folder or file can be restored within 30 days after being deleted.",
   },
 
   {
-    question: "Why isn't my snippet saving?",
+    question: "Why isn't my file saving?",
     answer: `Offcut automatically saves your changes as you edit. 
         If your changes aren't being saved, check your internet connection and try refreshing the page. 
-        Make sure you give the save operation time to complete before leaving the editor.
-        `,
+        Make sure you give the save operation time to complete before leaving the editor. If the issue persists, please contact support.`,
   },
 
   {
-    question: "Can I access my snippets on another device?",
+    question: "Can I access my files on another device?",
     answer:
-      "Yes, you can log in your Offcut account from another device and access your snippets",
+      "Yes, you can log into your Offcut account from another device and access your files.",
   },
 
   {
     question: "What happens if I change my email address?",
     answer: `Your account will be associated with your new email address. 
-        You may need to verify it before the change takes effect.`,
+        You need to verify it before the change takes effect.`,
   },
 
   {
-    question: "Are my snippets private?",
-    answer:
-      "Your snippets are private and can only be accessed through your account.",
+    question: "Are my files private?",
+    answer: `Other users can't see your files. 
+      They aren't end-to-end encrypted, so an admin can technically access them, 
+      but won't read them unless you ask for help, there's a report of abuse, or the law requires it.`,
   },
 
   {
     question: "Can Offcut be used on mobile?",
-    answer: `Offcut can be used on mobile, but is not recommended. 
-    Offcut is best used on larger screens such desktops or tablets.`,
+    answer: `Offcut can be used on mobile but is not recommended. 
+     It is best used on larger screens such as desktops or tablets.`,
   },
 ];
 
@@ -121,7 +122,7 @@ export default function Support({ notify, theme, setTheme }) {
   return (
     <main className={global.page}>
       <Header theme={theme} setTheme={setTheme} />
-    <div className = {styles.supportContainer}>
+      <div className={styles.supportContainer}>
         <div className={styles.support}>
           <section>
             <div className={styles.faqs}>
@@ -218,9 +219,8 @@ export default function Support({ notify, theme, setTheme }) {
               </form>
             </div>
           </section>
+        </div>
       </div>
-      </div>
-
       <Footer />
     </main>
   );

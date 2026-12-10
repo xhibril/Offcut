@@ -6,7 +6,7 @@
   cursor: pointer;
 
   flex-direction: column;
-
+gap: var(--space-xs);
   align-items: flex-start;
 
 }

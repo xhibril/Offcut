@@ -1,6 +1,6 @@
 import { DEFAULT_FAILURE_MESSAGE } from "../../ui/SmallComponents.jsx";
 import apiFetch from "../../utils/Api.jsx";
-import {ValidateFileName } from "../../utils/Validation.jsx";
+import { ValidateFileName } from "../../utils/Validation.jsx";
 
 export default function useFileExplorerActions({
   folders,
@@ -16,7 +16,7 @@ export default function useFileExplorerActions({
   openFile,
   setPendingName,
   setEditingTarget,
-  creationType
+  creationType,
 }) {
   function getItemConfig(type) {
     const isFolder = type === "FOLDER";
@@ -146,7 +146,6 @@ export default function useFileExplorerActions({
       "PATCH",
       "/recover",
       `Could not recover ${isFolder ? "folder" : "file"}, please try again`,
-
     );
   }
 
@@ -459,7 +458,11 @@ export default function useFileExplorerActions({
       filesInSameSpace = [...folders];
     }
 
-    const finalName = ValidateFileName(itemName, filesInSameSpace, creationType);
+    const finalName = ValidateFileName(
+      itemName,
+      filesInSameSpace,
+      creationType,
+    );
 
     if (!finalName) {
       notify(`This ${isFolder ? "folder" : "file"} already exists`);

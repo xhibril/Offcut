@@ -1,15 +1,15 @@
 .landingContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding-bottom: var(--space-md);
+  gap: var(--space-xlg);
+  padding-bottom: var(--space-lg);
 }
 
 .heroContent {
   display: flex;
   flex-direction: column;
   font-size: medium;
-  margin-top: var(--space-sm);
+  margin-top: var(--space-md);
   max-width: 100%;
   gap: var(--space-md);
 }
@@ -29,10 +29,7 @@
 .action {
   gap: 0.25rem;
   text-decoration: none;
-
   color: inherit;
-  padding: 0;
-  margin: 0;
 }
 
 .action span {
@@ -44,7 +41,6 @@
   margin-top: var(--space-md);
   display: grid;
   grid-template-columns: auto 1fr;
-
   gap: var(--space-sm);
 }
 
@@ -55,7 +51,6 @@
   overflow: auto;
   scrollbar-width: none;
   max-width: 30rem;
-
 }
 
 .fileList {
@@ -63,8 +58,6 @@
   flex-direction: column;
   justify-content: center;
   height: 100%;
-  margin: 0;
-  padding: 0;
 }
 
 .fileItem {
@@ -74,7 +67,6 @@
   gap: var(--space-2xs);
   cursor: pointer;
   padding: var(--space-xs);
-
   transition: all 0.2s ease;
 }
 
@@ -94,12 +86,10 @@
   color: var(--color-item-file);
 }
 
-
-.fileIcon, .folderIcon {
+.fileIcon,
+.folderIcon {
   min-width: 1.15rem;
-
   min-height: 1.15rem;
-
 
   max-height: 1.55rem;
   max-width: 1.5rem;
@@ -247,17 +237,12 @@
     text-align: center;
   }
 
-
   .aboutArticle {
     margin: 0 auto;
   }
 }
 
 
-
-@media (max-width: 768px){
-
-}
 @media (max-width: 480px) {
   .preview {
     grid-template-columns: 1fr;
@@ -270,29 +255,24 @@
     min-width: 0;
     max-width: 100%;
   }
-    .aboutGrid {
+  .aboutGrid {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 2rem;
+    gap: var(--space-sm);
   }
-
 
   .fileList {
     display: flex;
     flex-direction: row;
     width: 100%;
     flex-wrap: wrap;
-
   }
   .fileItem {
-
     width: 50%;
-
   }
 
   .features {
     flex-direction: column;
-
     border: none;
     gap: var(--space-md);
     align-items: center;
