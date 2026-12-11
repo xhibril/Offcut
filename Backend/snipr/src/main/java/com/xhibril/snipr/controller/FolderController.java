@@ -19,7 +19,7 @@ public class FolderController {
     private final AuthService authService;
     private final FolderService folderService;
 
-    public FolderController(AuthService authService, FolderService folderService){
+    public FolderController(AuthService authService, FolderService folderService) {
         this.authService = authService;
         this.folderService = folderService;
     }
@@ -63,7 +63,6 @@ public class FolderController {
     }
 
 
-
     @GetMapping("/folders")
     public List<FolderResponse> getFolders(
             @RequestParam(defaultValue = "ALL") ItemView view,
@@ -87,8 +86,6 @@ public class FolderController {
     public ResponseEntity<ApiResponse> renameFolder(
 
 
-
-            
             @Valid
             @PathVariable Long folderId,
             @RequestBody FolderRequest request,

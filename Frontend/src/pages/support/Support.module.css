@@ -3,7 +3,7 @@
   flex: 1;
 }
 
-.support {
+.supportWrapper {
   display: flex;
   justify-content: center;
   padding-top: var(--space-lg);

@@ -255,7 +255,7 @@ export default function Landing({ theme, setTheme }) {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer/>
     </>
   );
 }

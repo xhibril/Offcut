@@ -45,7 +45,7 @@
 }
 
 .previewFiles {
-  background-color: var(--color-bg-sidebar);
+  background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
   padding: var(--space-sm);
   overflow: auto;
@@ -103,7 +103,7 @@
   max-width: 30rem;
   scrollbar-width: none;
   min-width: 0rem;
-  background-color: var(--color-bg-editor);
+  background-color: var(--color-bg-card);
 }
 
 .previewCodeTitle {

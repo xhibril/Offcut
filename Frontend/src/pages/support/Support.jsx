@@ -95,9 +95,8 @@ export default function Support({ notify, theme, setTheme }) {
         nav,
       );
 
-      if (!res) {
-        return;
-      }
+      if (!res) return;
+      
 
       if (!res.ok) {
         const data = await res.json();
@@ -123,7 +122,8 @@ export default function Support({ notify, theme, setTheme }) {
     <main className={global.page}>
       <Header theme={theme} setTheme={setTheme} />
       <div className={styles.supportContainer}>
-        <div className={styles.support}>
+
+        <div className={styles.supportWrapper}>
           <section>
             <div className={styles.faqs}>
               <h1>FAQS</h1>

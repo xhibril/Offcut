@@ -6,6 +6,12 @@
 }
 
 
+.container {
+  margin: 0 auto;
+  max-width: 75rem; /* 1200px*/
+  padding: 0 var(--space-md);
+   width: 100%;
+}
 
 .formPage {
   max-width: 100%;
@@ -31,6 +37,8 @@
   background-color: var(--color-bg-card);
 }
 
+
+
 .actionButtons {
   display: flex;
   gap: 0.5rem;
@@ -51,12 +59,7 @@
 
 
 
-.container {
-  margin: 0 auto;
-  max-width: 75rem; /* 1200px*/
-  padding: 0 var(--space-md);
-   width: 100%;
-}
+
 
 
 .btn {
