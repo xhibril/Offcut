@@ -7,7 +7,9 @@ import NewItem from "../../ui/NewItemInput";
 import { MoreVertical } from "lucide-react";
 export default function FolderItem({
   folder,
+  folders,
   files,
+
   index,
   isOpen,
   setOpenFolders,
@@ -31,8 +33,12 @@ export default function FolderItem({
   setCreationType,
   inputRef,
   createItem,
+  setSelectedItem,
+  setContextMenu,
 }) {
   const folderFiles = files.filter((file) => file.folderId === folder.id);
+
+  const folderChildren = folders.filter((f) => folder.id === f.parentId);
 
   const editingInputRef = useRef(null);
 
@@ -66,7 +72,7 @@ export default function FolderItem({
     >
       <div
         className={`${styles.folderHeader} ${
-          selectedItem?.data.id === folder.id ? styles.selectedItem : ""
+          selectedItem?.data?.id === folder?.id ? styles.selectedItem : ""
         }`}
         onClick={() => {
           selectItem(folder, "FOLDER");
@@ -79,70 +85,104 @@ export default function FolderItem({
         }}
         onContextMenu={(e) => handleContextMenu(e, folder, "FOLDER")}
       >
-        <RiFolderFill className={styles.folderIcon} />
+        <div className={styles.folderHeaderTop}>
+          <RiFolderFill className={styles.folderIcon} />
 
-        {folder.isPinned && (
-          <RiPushpinFill
-            className={styles.pinIcon}
-            onClick={(e) => {
-              e.stopPropagation();
-
-              updateItemPinStatus(folder, "FOLDER");
-            }}
-          />
-        )}
-
-        {editingTarget && editingTarget.id === folder.id ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              renameItem(folder, "FOLDER", pendingName);
-              setEditingTarget(null);
-            }}
-          >
-            <input
-              value={pendingName}
-              onChange={(e) => setPendingName(e.target.value)}
-              ref={editingInputRef}
-            />
-          </form>
-        ) : (
-          <p className={styles.folderName}>{folder.name}</p>
-        )}
-
-        <div className={styles.itemActions}>
-          {page.itemActions.includes("contextMenu") &&
-          selectedItem?.data.id === folder.id && (
-            <MoreVertical
-              className={styles.itemAction}
+          {folder.isPinned && (
+            <RiPushpinFill
+              className={styles.pinIcon}
               onClick={(e) => {
                 e.stopPropagation();
 
-                contextMenu
-                  ? handleContextMenu(e, folder, "FOLDER", false)
-                  : handleContextMenu(e, folder, "FOLDER");
+                updateItemPinStatus(folder, "FOLDER");
               }}
             />
           )}
 
-          {page.itemActions.includes("openFolders") && (
-            <>
-              {isOpen ? (
-                <FiChevronUp className={styles.itemAction} />
-              ) : (
-                <FiChevronDown className={styles.itemAction} />
+          {editingTarget && editingTarget.id === folder.id ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                renameItem(folder, "FOLDER", pendingName);
+                setEditingTarget(null);
+              }}
+            >
+              <input
+                value={pendingName}
+                onChange={(e) => setPendingName(e.target.value)}
+                ref={editingInputRef}
+              />
+            </form>
+          ) : (
+            <p className={styles.folderName}>{folder.name}</p>
+          )}
+
+          <div className={styles.itemActions}>
+            {page.itemActions.includes("contextMenu") &&
+              selectedItem?.data?.id === folder?.id && (
+                <MoreVertical
+                  className={styles.itemAction}
+                  onClick={(e) => {
+                    e.stopPropagation();
+
+                    contextMenu
+                      ? handleContextMenu(e, folder, "FOLDER", false)
+                      : handleContextMenu(e, folder, "FOLDER");
+                  }}
+                />
               )}
-            </>
+
+            {page.itemActions.includes("openFolders") && (
+              <>
+                {isOpen ? (
+                  <FiChevronUp className={styles.itemAction} />
+                ) : (
+                  <FiChevronDown className={styles.itemAction} />
+                )}
+              </>
+            )}
+          </div>
+
+          {page.showExpiration && (
+            <span className={styles.daysRemaining}>
+              <span>{folder?.daysRemaining}</span>
+              <span>days</span>
+            </span>
           )}
         </div>
 
-        {page.showExpiration && (
-          <span className={styles.daysRemaining}>
-            <span>{folder?.daysRemaining}</span>
-            <span>days</span>
-          </span>
-        )}
+        <div className={styles.folderChildren}>
+          {folderChildren.map((folder) => (
+            <FolderItem
+              key={folder.id}
+              folder={folder}
+              folders={folders}
+              files={files}
+              index={index}
+              isOpen={true}
+              setOpenFolders={setOpenFolders}
+              selectedItem={selectedItem}
+              setSelectedItem={setSelectedItem}
+              selectItem={selectItem}
+              updateItemPinStatus={updateItemPinStatus}
+              moveSnippet={moveSnippet}
+              handleContextMenu={handleContextMenu}
+              editingTarget={editingTarget}
+              setEditingTarget={setEditingTarget}
+              renameItem={renameItem}
+              pendingName={pendingName}
+              setPendingName={setPendingName}
+              creationType={creationType}
+              setCreationType={setCreationType}
+              inputRef={inputRef}
+              createItem={createItem}
+              page={page}
+              contextMenu={contextMenu}
+              setContextMenu={setContextMenu}
+            />
+          ))}
+        </div>
       </div>
 
       {page.itemActions.includes("openFolders") && isOpen && (
@@ -161,7 +201,7 @@ export default function FolderItem({
               setPendingName={setPendingName}
               editingTarget={editingTarget}
               setEditingTarget={setEditingTarget}
-              contextMenu = {contextMenu}
+              contextMenu={contextMenu}
             />
           ))}
         </div>

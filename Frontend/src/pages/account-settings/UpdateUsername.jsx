@@ -92,13 +92,13 @@ export default function UpdateUsername({ notify, auth, setAuth }) {
   }
 
   return (
-    <div className={global.mainContainer}>
+    <div className={global.formPage}>
       <form
         onSubmit={(e) => {
           updateUsername();
           e.preventDefault();
         }}
-        className={`${global.formCard} ${global.glassyBackground}`}
+        className={global.formCard}
       >
         <BrandHeader title="Update username" />
 
@@ -120,11 +120,11 @@ export default function UpdateUsername({ notify, auth, setAuth }) {
             type="submit"
             disabled={isLoading}
           >
-            {isLoading ? "Changing..." : "Continue"}
+            {isLoading ? "Changing..." : "Change username"}
           </button>
 
 
-          <BackButton onClick={() => nav("/dashboard")}/>
+          <BackButton to = "/dashboard" />
       </form>
     </div>
   );

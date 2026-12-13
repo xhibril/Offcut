@@ -7,7 +7,7 @@ export default function AuthGate({ isAuth }) {
 
   const isAuthPage = path === "/login" || path === "/signup" || path === "/verify/email" || path === "/password/reset";
 
-  const isProtectedRoute = path === "/dashboard";
+const isProtectedRoute = path === "/dashboard" || path.startsWith("/account");
 
   if (isAuth === null) return null;
 

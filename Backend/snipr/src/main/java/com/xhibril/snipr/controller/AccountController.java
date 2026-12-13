@@ -6,8 +6,11 @@ import com.xhibril.snipr.model.UpdateEmail;
 import com.xhibril.snipr.service.AccountService;
 import com.xhibril.snipr.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.aspectj.apache.bcel.classfile.Module;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/api")
@@ -74,5 +77,13 @@ public class AccountController {
                                                      @RequestBody DeleteAccountRequest request){
         Long userId = authService.getAuthenticatedId(req);
         return accountService.deleteAccount(userId, request);
+    }
+
+
+
+    @PostMapping("/account/data")
+    public ResponseEntity<ApiResponse> exportData(HttpServletRequest req, @RequestBody ExportDataRequest request) throws IOException {
+        Long userId = authService.getAuthenticatedId(req);
+        return accountService.exportData(userId, request);
     }
 }

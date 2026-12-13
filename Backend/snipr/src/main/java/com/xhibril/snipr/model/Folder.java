@@ -22,6 +22,10 @@ public class Folder {
     private Boolean isShared = false;
     public LocalDateTime deletedAt;
 
+    @ManyToOne
+    @JoinColumn(name = "parent_id", nullable = true)
+    private Folder parent;
+
     public Long getId() { return id; }
     public User getUser() { return user; }
     public String getName() { return name; }
@@ -64,4 +68,12 @@ public class Folder {
     public LocalDateTime getDeletedAt(){
         return deletedAt;
     }
+
+
+    public void setParent(Folder parent) {
+        this.parent = parent;
+    }
+
+
+    public Folder getParent(){ return parent;}
 }

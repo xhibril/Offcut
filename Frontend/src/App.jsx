@@ -13,14 +13,24 @@ import CookiesPolicy from "./pages/legal/Cookies.jsx";
 const Dashboard = lazy(() => import("./pages/dashboard/Dashboard.jsx"));
 const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail.jsx"));
 const PasswordReset = lazy(() => import("./pages/auth/PasswordReset.jsx"));
-const UpdateUsername = lazy(() => import("./pages/account-settings/UpdateUsername.jsx"));
-const UpdatePassword = lazy(() => import("./pages/account-settings/UpdatePassword.jsx"));
-const UpdateEmail = lazy(() => import("./pages/account-settings/UpdateEmail.jsx"));
-const DeleteAccount = lazy(() => import("./pages/account-settings/DeleteAccount.jsx"));
+const UpdateUsername = lazy(
+  () => import("./pages/account-settings/UpdateUsername.jsx"),
+);
+const UpdatePassword = lazy(
+  () => import("./pages/account-settings/UpdatePassword.jsx"),
+);
+const UpdateEmail = lazy(
+  () => import("./pages/account-settings/UpdateEmail.jsx"),
+);
+const DeleteAccount = lazy(
+  () => import("./pages/account-settings/DeleteAccount.jsx"),
+);
 const Support = lazy(() => import("./pages/support/Support.jsx"));
 const TermsOfService = lazy(() => import("./pages/legal/Terms.jsx"));
 const PrivacyPolicy = lazy(() => import("./pages/legal/Privacy.jsx"));
 
+
+const ExportData = lazy(() => import("./pages/account-settings/ExportData.jsx"));
 
 function App() {
   const [theme, setTheme] = useState(
@@ -104,7 +114,12 @@ function App() {
               path="/"
               element={<Landing theme={theme} setTheme={setTheme} />}
             />
-            <Route path="/support" element={<Support notify={notify} theme = {theme} setTheme={setTheme} />} />
+            <Route
+              path="/support"
+              element={
+                <Support notify={notify} theme={theme} setTheme={setTheme} />
+              }
+            />
 
             <Route element={<Default />}>
               <Route element={<AuthGate isAuth={auth.authenticated} />}>
@@ -143,26 +158,36 @@ function App() {
                     />
                   }
                 />
+
+                <Route
+                  path="/account/password"
+                  element={<UpdatePassword notify={notify} />}
+                />
+                <Route
+                  path="/account/email"
+                  element={<UpdateEmail notify={notify} setAuth={setAuth} />}
+                />
+
+                <Route
+                  path="/account/delete"
+                  element={<DeleteAccount notify={notify} setAuth={setAuth} />}
+                />
+
+                <Route path = "/account/data" element={<ExportData notify = {notify}/>}/>
               </Route>
-
-              <Route
-                path="/account/password"
-                element={<UpdatePassword notify={notify} />}
-              />
-              <Route
-                path="/account/email"
-                element={<UpdateEmail notify={notify} setAuth={setAuth} />}
-              />
             </Route>
-
             <Route
-              path="/account/delete"
-              element={<DeleteAccount notify={notify} setAuth={setAuth} />}
+              path="/terms"
+              element={<TermsOfService theme={theme} setTheme={setTheme} />}
             />
-
-            <Route path="/terms" element={<TermsOfService theme = {theme} setTheme = {setTheme}/>} />
-            <Route path="/privacy" element={<PrivacyPolicy theme = {theme} setTheme = {setTheme}/>} />
-            <Route path = "/cookies" element={<CookiesPolicy theme = {theme} setTheme = {setTheme}/>}/>
+            <Route
+              path="/privacy"
+              element={<PrivacyPolicy theme={theme} setTheme={setTheme} />}
+            />
+            <Route
+              path="/cookies"
+              element={<CookiesPolicy theme={theme} setTheme={setTheme} />}
+            />
           </Routes>
         </Suspense>
       </BrowserRouter>

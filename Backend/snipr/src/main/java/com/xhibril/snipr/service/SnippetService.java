@@ -56,10 +56,7 @@ public class SnippetService {
             if (request.folderId() != null) {
                 Optional<Folder> folderOpt = folderRepo.findById(request.folderId());
 
-                if (folderOpt.isPresent()) {
-                    Folder folder = folderOpt.get();
-                    snippet.setFolder(folder);
-                }
+                folderOpt.ifPresent(snippet::setFolder);
             }
 
             Snippet savedSnippet = snippetRepo.save(snippet);

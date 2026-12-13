@@ -53,6 +53,14 @@ public class FolderService {
             folder.setUser(user);
             folder.setName(request.getName());
 
+
+            if(request.getParentId() != null){
+                Optional<Folder> folderOpt = folderRepo.findById(request.getParentId());
+                folderOpt.ifPresent(folder::setParent);
+
+            }
+
+
             Folder folderSaved = folderRepo.save(folder);
 
             FolderResponse folderResponse = new FolderResponse();
@@ -135,6 +143,15 @@ public class FolderService {
             Long days = 30 - ChronoUnit.DAYS.between(folder.getDeletedAt(), LocalDateTime.now());
             folderResponse.setDaysRemaining(days);
         }
+
+
+        if(folder.getParent() != null){
+            folderResponse.setParentId(folder.getParent().getId());
+        }
+
+
+
+
         return folderResponse;
     }
 

@@ -45,7 +45,10 @@ export default function FileExplorer({
   // compare two folders/files at a time
   // pinned = 1 gets placed before unpinned = 0
   const sortedFolders = useMemo(
-    () => [...folders].sort((a, b) => b.isPinned - a.isPinned),
+    () =>
+      folders
+        .filter((folder) => folder.parentId === null)
+        .sort((a, b) => b.isPinned - a.isPinned),
     [folders],
   );
 
@@ -139,9 +142,8 @@ export default function FileExplorer({
     };
   }, [contextMenu]);
 
-
   function handleContextMenu(e, file, type, toggle = true) {
-    if(!toggle){
+    if (!toggle) {
       setContextMenu(null);
       return;
     }
@@ -183,16 +185,14 @@ export default function FileExplorer({
       }, 0);
     }
 
-      setSelectedItem({ type: type, data: item });
-      if (type === "FILE") {
-        setOpenFileId(item.id);
-      }
+    setSelectedItem({ type: type, data: item });
+    if (type === "FILE") {
+      setOpenFileId(item.id);
+    }
 
-
-      if(window.innerWidth <= 480) {
-        setIsExpanded(false);
-      }
-
+    if (window.innerWidth <= 480) {
+      setIsExpanded(false);
+    }
   }
 
   function onOpen(item, type) {
@@ -265,9 +265,8 @@ export default function FileExplorer({
             onDrop={(e) => {
               const file = JSON.parse(e.dataTransfer.getData("file"));
 
-
               // move snippet outside of folder
-              moveSnippet( {...file,folderId: null}, file?.folderId, null);
+              moveSnippet({ ...file, folderId: null }, file?.folderId, null);
             }}
           >
             {page.showFolders &&
@@ -276,6 +275,7 @@ export default function FileExplorer({
                   <FolderItem
                     key={folder.id}
                     folder={folder}
+                    folders = {folders}
                     files={files}
                     index={index}
                     isOpen={openFolders.includes(index)}
@@ -296,9 +296,8 @@ export default function FileExplorer({
                     inputRef={inputRef}
                     createItem={createItem}
                     page={page}
-              
-                    contextMenu = {contextMenu}
-                    setContextMenu = {setContextMenu}
+                    contextMenu={contextMenu}
+                    setContextMenu={setContextMenu}
                   />
                 );
               })}
@@ -318,8 +317,7 @@ export default function FileExplorer({
                   pendingName={pendingName}
                   setPendingName={setPendingName}
                   page={page}
-                  contextMenu = {contextMenu}
-               
+                  contextMenu={contextMenu}
                 />
               );
             })}
@@ -333,7 +331,6 @@ export default function FileExplorer({
                 page={page}
               />
             )}
-
           </div>
 
           {contextMenu && (

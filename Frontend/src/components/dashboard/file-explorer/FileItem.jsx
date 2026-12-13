@@ -37,7 +37,7 @@ export default function FileItem({
       }}
     >
       <div
-        className={`${styles.fileHeader} ${selectedItem?.data.id === file.id ? styles.selectedItem : ""}`}
+        className={`${styles.fileHeader} ${selectedItem?.data?.id === file?.id ? styles.selectedItem : ""}`}
         onClick={() => selectItem(file, "FILE")}
         onContextMenu={(e) => handleContextMenu(e, file, "FILE")}
       >
@@ -78,7 +78,7 @@ export default function FileItem({
 <div className = {styles.itemActions}>
 
   {page.itemActions.includes("contextMenu")  &&
-   selectedItem?.data.id === file.id && (
+   selectedItem?.data?.id === file?.id && (
   <MoreVertical
     className={styles.itemAction}
     onClick={(e) => {

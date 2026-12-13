@@ -42,9 +42,9 @@ export default function NewItem({
 
   return (
     <div>
-   <div className={global.fieldWrapper} style = {{marginTop: ".5rem"}}>
+   <div className={global.fieldWrapper} style = {{marginTop: ".5rem"}}         ref={formRef}>
       <form
-        ref={formRef}
+
         className={styles.addFile}
         onSubmit={(e) => {
           e.preventDefault();

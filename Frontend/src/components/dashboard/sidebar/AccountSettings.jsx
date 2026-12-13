@@ -5,7 +5,9 @@ import apiFetch from "../../utils/Api";
 import { useRef } from "react";
 import { ThemeIcon } from "../../ui/SmallComponents";
 
-import { FiLock, FiUser, FiMail, FiTrash2, FiLogOut } from "react-icons/fi";
+import { FiLock, FiUser, FiMail, FiTrash2, 
+  FiLogOut } from "react-icons/fi";
+  import { Download, CircleHelp, Circle   } from "lucide-react";
 
 export default function AccountSettings({
   notify,
@@ -110,6 +112,27 @@ export default function AccountSettings({
               <FiTrash2 className={styles.itemIcon} />
               <span>Delete account </span>
             </button>
+
+
+                    <button
+              className={styles.groupItem}
+              onClick={() => nav("/account/data")}
+            >
+              <Download className={styles.itemIcon} />
+              <span>Export data </span>
+            </button>
+
+            
+            <button
+              className={styles.groupItem}
+              onClick={() => nav("/support")}
+            >
+              <CircleHelp  className={styles.itemIcon} />
+              <span>Support </span>
+            </button>
+
+
+            
 
             <button
               className={styles.groupItem}

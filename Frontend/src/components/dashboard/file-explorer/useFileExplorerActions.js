@@ -446,8 +446,7 @@ export default function useFileExplorerActions({
 
     let filesInSameSpace;
 
-    const folderId =
-      selectedItem?.type === "FOLDER" ? selectedItem?.data.id : null;
+    const folderId =  selectedItem?.data.id;
 
     // get files in same space
     if (!isFolder) {
@@ -472,7 +471,7 @@ export default function useFileExplorerActions({
     const previous = collection;
 
     const newItem = isFolder
-      ? { name: finalName }
+      ? { name: finalName, parentId: folderId }
       : { name: finalName, folderId: folderId };
 
     setCollection((prev) => [...prev, newItem]);

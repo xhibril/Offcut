@@ -59,15 +59,15 @@ export default function DeleteAccount({ notify, setAuth }) {
   }
 
   return (
-    <div className={global.mainContainer}>
+    <div className={global.formPage}>
       <form
         onSubmit={(e) => {
           deleteAccount();
           e.preventDefault();
         }}
-        className={`${global.formCard} ${global.glassyBackground}`}
+        className={global.formCard}
       >
-        <BrandHeader title="Delete account" />
+        <BrandHeader title="Delete account" description="All account data will be deleted immediately."/>
 
         <PasswordField
           title="Password"
@@ -86,7 +86,7 @@ export default function DeleteAccount({ notify, setAuth }) {
         </div>
 
       
-          <button
+          <button style={{ backgroundColor: "#e00000", color: "white" }}
              className={`${global.btn} ${global.btnPrimary} ${global.fullWidthBtn}`}
             type="submit"
             disabled={isLoading}
@@ -94,7 +94,7 @@ export default function DeleteAccount({ notify, setAuth }) {
             {isLoading ? "Deleting..." : "Delete account"}
           </button>
         
-        <BackButton onClick={() => nav("/dashboard")}/>
+        <BackButton to = "/dashboard"/>
       </form>
     </div>
   );

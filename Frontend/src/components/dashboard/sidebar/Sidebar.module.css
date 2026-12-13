@@ -9,6 +9,7 @@
   box-sizing: border-box;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  border-right: 1px solid var(--color-border);
 }
 
 
@@ -61,7 +62,6 @@ max-width: 5rem;
   cursor: pointer;
   transition: all 0.25s ease;
   padding: 1rem;
-  border-radius: 0.2rem;
   opacity: 1;
 }
 

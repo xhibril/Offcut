@@ -1,0 +1,14 @@
+package com.xhibril.snipr.dto.account;
+
+import java.util.List;
+
+public class ExportData {
+
+
+    public record ExportedAccount(String username, String email) {}
+    public record ExportedFile(String name, String title, String body, List<String> tags, Boolean isPinned) {
+    }
+    public record ExportedFolder(String name, Boolean isPinned, List<ExportedFile> files) {}
+    public record ExportedData(ExportedAccount accountData, List<ExportedFolder> folders, List<ExportedFile> files) {}
+
+}

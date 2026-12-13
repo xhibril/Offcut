@@ -3,19 +3,20 @@
   flex-direction: column;
   width: 15rem;
   max-width: 20rem;
-  background-color: var(--color-bg-explorer);
+  background-color: var(--color-bg-sidebar);
   color: var(--color-text);
   gap: 0.5rem;
   padding: 0.35rem 0.75rem;
   overflow-y: auto;
   overflow-x: hidden;
+   border-right: 1px solid var(--color-border);
 }
 
 .fileExplorer.collapsed {
   width: fit-content;
   background-color: transparent;
   overflow: hidden;
-  background-color: var(--color-bg-explorer);
+  background-color: var(--color-bg-sidebar);
 }
 
 /* explorer tool bar */
@@ -42,8 +43,13 @@
 .snippetFiles {
   overflow-y: auto;
   height: 100%;
-  padding-right: 0.25rem;
   padding-bottom: 1rem;
+  scrollbar-gutter: stable;
+
+
+  margin-right: -0.75rem;
+  padding-right: calc(0.75rem - 6px);
+
 }
 
 /* search bar*/
@@ -107,7 +113,7 @@
 }
 
 .fileHeader,
-.folderHeader {
+.folderHeaderTop {
   cursor: pointer;
   gap: 0.5rem;
   display: flex;
@@ -118,13 +124,28 @@
   padding: 0.25rem;
 }
 
+
+.folderHeader {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+
+
+
+
+
+
+
+
 .selectedItem {
-  background-color: var(--color-select-item);
+  background-color: var(--color-selected-item);
 }
 
 .folderHeader:hover,
 .fileHeader:hover {
-  background-color: var(--color-select-item);
+  background-color: var(--color-selected-item);
 }
 
 .fileName,
@@ -163,11 +184,12 @@
 .menuGroupContainer {
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
+  background-color: var(--color-bg-card);
 
   align-items: flex-start;
   justify-content: flex-start;
   border-radius: 0.25rem;
+
 }
 
 .menuGroup {
@@ -191,7 +213,8 @@
 }
 
 .menuItem:hover {
-  background-color: var(--color-hover-secondary);
+  background-color: var(--color-bg-card-hover);
+
 }
 
 .danger {

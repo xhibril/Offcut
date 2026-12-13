@@ -2,6 +2,8 @@ package com.xhibril.snipr.service;
 
 import com.xhibril.snipr.dto.account.*;
 import com.xhibril.snipr.dto.api.ApiResponse;
+import com.xhibril.snipr.model.Folder;
+import com.xhibril.snipr.model.Snippet;
 import com.xhibril.snipr.model.UpdateEmail;
 import com.xhibril.snipr.model.User;
 import com.xhibril.snipr.repository.FolderRepository;
@@ -15,11 +17,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 @Service
 public class AccountService {
@@ -240,7 +256,7 @@ public class AccountService {
         // token has expired
         if (!updateEmail.getResetToken().equals(request.getResetToken())) {
             return ResponseEntity.badRequest().body(new UpdateEmailResponse(
-                            "Verification session is invalid or has expired. Please start again."));
+                    "Verification session is invalid or has expired. Please start again."));
         }
         user.setEmail(request.getPendingEmail());
         userRepo.save(user);
@@ -251,17 +267,17 @@ public class AccountService {
 
 
     @Transactional
-    public ResponseEntity<ApiResponse> deleteAccount(Long userId, DeleteAccountRequest request){
+    public ResponseEntity<ApiResponse> deleteAccount(Long userId, DeleteAccountRequest request) {
         Optional<User> userOpt = userRepo.findById(userId);
 
 
-        if(userOpt.isEmpty()){
+        if (userOpt.isEmpty()) {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
         }
 
         User user = userOpt.get();
 
-        if(!user.getPassword().equals(request.getPassword())){
+        if (!user.getPassword().equals(request.getPassword())) {
             return ResponseEntity.badRequest().body(new ApiResponse("Password is incorrect"));
         }
         String email = user.getEmail();
@@ -280,4 +296,102 @@ public class AccountService {
     }
 
 
+    public ResponseEntity<ApiResponse> exportData(Long userId, ExportDataRequest request) throws IOException {
+        Optional<User> userOpt = userRepo.findById(userId);
+
+
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+
+            if (!user.getPassword().equals(request.getPassword())) {
+                return ResponseEntity.badRequest().body(new ApiResponse("Incorrect password"));
+            }
+
+
+            List<Folder> folders = folderRepo.findByUserIdAndIsDeletedFalse(userId);
+            List<Snippet> snippets = snippetRepo.findByUserIdAndIsDeletedFalse(userId);
+
+
+            Map<Long, List<ExportData.ExportedFile>> byFolder = new HashMap<>();
+            List<ExportData.ExportedFile> exportedRootFiles = new ArrayList<>();
+            List<ExportData.ExportedFolder> exportedFolders = new ArrayList<>();
+
+            ExportData.ExportedAccount exportedAccount = new ExportData.ExportedAccount(user.getUsername(), user.getEmail());
+
+            for (Snippet snippet : snippets) {
+                ExportData.ExportedFile es = new ExportData.ExportedFile(
+                        snippet.getName(), snippet.getTitle(), snippet.getBody(), snippet.getTags(), snippet.getIsPinned()
+                );
+                if (snippet.getFolder() == null) {
+                    exportedRootFiles.add(es);
+                } else {
+                    // if folder id exists as a key add exported file, otherwise create new array
+                    byFolder.computeIfAbsent(snippet.getFolder().getId(), key -> new ArrayList<>()).add(es);
+                }
+
+
+                exportedFolders = folders.stream()
+                        .map(folder -> new ExportData.ExportedFolder(
+                                folder.getName(),
+                                folder.getIsPinned(),
+                                byFolder.getOrDefault(folder.getId(), new ArrayList<>()))) // get files belonging to that folder, if not found make an empty list
+                        .toList();
+
+
+
+            }
+
+            ExportData.ExportedData exportedData = new ExportData.ExportedData(
+                    exportedAccount, exportedFolders, exportedRootFiles
+            );
+
+
+                ObjectMapper mapper = new ObjectMapper();
+                String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(exportedData);
+
+
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream(); // temp file in ram
+
+                // create a zip writing stream that stores the zip archive in bytes (ram)
+                try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+
+                    //  create a new file inside the zip archive and starts writing to that file
+                    zip.putNextEntry(new ZipEntry("data.json"));
+
+                    //  converts json string into bytes (utf 8) and writes those bytes into data.json
+                    zip.write(json.getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
+                }
+
+                byte[] zipFile = bytes.toByteArray();
+
+                // turn into base 64 so its safe for json
+                String encodedZipFile = Base64.getEncoder().encodeToString(zipFile);
+
+
+                Map<String, Object> body = new HashMap<>();
+                Map<String, Object> attachmentBody = new HashMap<>();
+
+
+                body.put("api_key", System.getenv("EMAIL_API_KEY"));
+                body.put("to", new String[]{user.getEmail()});
+                body.put("sender", System.getenv("FROM_EMAIL"));
+                body.put("subject", "Your data");
+
+                body.put("html_body", "Your data export is attached.");
+                attachmentBody.put("filename", "export.zip");
+                attachmentBody.put("fileblob", encodedZipFile);
+                attachmentBody.put("mimetype", "application/zip");
+
+                body.put("attachments", List.of(attachmentBody));
+
+
+                emailService.sendEmail(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(body));
+
+                return ResponseEntity.ok().body(new ApiResponse("Your data export will be sent to your email shortly."));
+
+            }
+
+        return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
+    }
 }

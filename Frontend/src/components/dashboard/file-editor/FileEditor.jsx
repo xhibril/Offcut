@@ -212,13 +212,13 @@ export default function FileEditor({ setFiles, file, notify, page }) {
               />
             )}
 
-            <button className={styles.action}>
-              <Copy
-                className={styles.actionIcon}
-                onClick={() => {
-                  copyText(file?.body);
-                }}
-              />
+            <button
+              className={styles.action}
+              onClick={() => {
+                copyText(file?.body);
+              }}
+            >
+              <Copy className={styles.actionIcon} />
               Copy
             </button>
           </div>

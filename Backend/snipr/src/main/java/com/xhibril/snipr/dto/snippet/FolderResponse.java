@@ -7,6 +7,9 @@ public class FolderResponse {
     private Boolean isPinned;
     private Boolean isDeleted;
     private Long daysRemaining;
+    private Long parentId;
+
+
 
     public FolderResponse(){}
 
@@ -61,5 +64,15 @@ public class FolderResponse {
     public void setDaysRemaining(Long daysRemaining){
         this.daysRemaining = daysRemaining;
 
+    }
+
+
+    public void setParentId(Long parentId){
+        this.parentId = parentId;
+    }
+
+
+    public Long getParentId(){
+        return parentId;
     }
 }

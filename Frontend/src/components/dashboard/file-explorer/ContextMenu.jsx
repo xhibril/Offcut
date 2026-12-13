@@ -40,7 +40,7 @@ export default function ContextMenu({
   // adjust menu if its outside of screen
   const menuRef = useRef(null);
 
-  const menuHeight = menuRef.current?.offsetHeight || 0;
+  const menuHeight = menuRef.current?.offsetHeight || 100;
 
   const adjustedY = y + menuHeight > window.innerHeight ? y - menuHeight : y;
 

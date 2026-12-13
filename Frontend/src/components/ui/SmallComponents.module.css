@@ -8,6 +8,7 @@
   flex-direction: column;
 gap: var(--space-xs);
   align-items: flex-start;
+  padding-bottom: var(--space-2xs);
 
 }
 
@@ -29,6 +30,11 @@ gap: var(--space-xs);
 
   margin: 0;
   padding: 0;
+}
+
+.brandDescription {
+  opacity: .75;
+  font-size: .85rem;
 }
 
 .field {
@@ -69,6 +75,8 @@ border:1px solid var(--color-border);
   flex-direction: row;
   justify-content: center;
   gap:.25rem;
+  text-decoration: none;
+  font-size: .85rem;
   cursor: pointer;
   color: #427ab5;
 }

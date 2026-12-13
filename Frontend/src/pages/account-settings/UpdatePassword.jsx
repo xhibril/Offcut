@@ -84,13 +84,13 @@ export default function UpdatePassword({ notify }) {
   }
 
   return (
-    <div className={global.mainContainer}>
+    <div className={global.formPage}>
       <form
         onSubmit={(e) => {
           updatePassword();
           e.preventDefault();
         }}
-        className={`${global.formCard} ${global.glassyBackground}`}
+        className={global.formCard}
       >
         <BrandHeader title="Update Password" />
 
@@ -117,11 +117,11 @@ export default function UpdatePassword({ notify }) {
             type="submit"
             disabled={isLoading}
           >
-            {isLoading ? "Changing..." : "Continue"}
+            {isLoading ? "Changing..." : "Change password"}
           </button>
 
 
-          <BackButton onClick={() => nav("/dashboard")}/>
+          <BackButton to = "/dashboard" />
  
       </form>
     </div>

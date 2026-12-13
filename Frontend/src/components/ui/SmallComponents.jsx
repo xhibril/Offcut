@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import OffcutLogo from "./OffcutLogo.jsx";
 import { Moon, Sun } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const DEFAULT_FAILURE_MESSAGE = "Something went wrong, please try again";
 
@@ -78,27 +79,28 @@ export function UsernameField({ username, setUsername, title }) {
   );
 }
 
-export function BrandHeader({ title }) {
+export function BrandHeader({ title, description }) {
   const nav = useNavigate();
 
   return (
     <div className={styles.brandContainer} onClick={() => nav("/")}>
       <div className={styles.brandTop}>
         <OffcutLogo className = {styles.logo}/>
-        <p className={styles.brandText}>Offcut</p>
+        <span className={styles.brandText}>Offcut</span>
       </div>
 
       <h1>{title}</h1>
+      <span className = {styles.brandDescription}>{description}</span>
     </div>
   );
 }
 
-export function BackButton({ onClick }) {
+export function BackButton({to}) {
   return (
-    <button className={styles.back} type="button" onClick={onClick}>
+    <Link className={styles.back}  to={to}>
       <ArrowLeft className={styles.backArrow} />
       <p>Back</p>
-    </button>
+    </Link>
   );
 }
 
