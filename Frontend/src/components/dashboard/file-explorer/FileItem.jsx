@@ -15,6 +15,8 @@ export default function FileItem({
   setPendingName,
   selectedItem,
   contextMenu,
+    setMovingTarget,
+  movingTarget,
   page,
 }) {
   const editingInputRef = useRef(null);
@@ -33,7 +35,9 @@ export default function FileItem({
       className={styles.fileItem}
       draggable
       onDragStart={(e) => {
-        e.dataTransfer.setData("file", JSON.stringify(file));
+        e.stopPropagation();
+        setMovingTarget("FILE");
+        e.dataTransfer.setData("item", JSON.stringify(file));
       }}
     >
       <div

@@ -38,26 +38,28 @@ public class CommonService {
 
         // outside folder
         if(folderId == null){
-            snippetOpt = snippetRepo.findByUserIdAndFolderIsNullAndNameAndIsDeletedFalse(
+            snippetOpt = snippetRepo.findByUserIdAndParentIsNullAndNameAndIsDeletedFalse(
                     userId, name);
         } else {
-            snippetOpt = snippetRepo.findByUserIdAndFolderIdAndNameAndIsDeletedFalse(
+            snippetOpt = snippetRepo.findByUserIdAndParentIdAndNameAndIsDeletedFalse(
                     userId, folderId, name);
         }
-
         return snippetOpt.isEmpty();
     }
 
 
+    public boolean isFolderNameValid(Long userId, Long parentId, String name){
+        Optional<Folder> folderOpt;
 
 
+        if(parentId == null){
+            folderOpt = folderRepo.findByUserIdAndParentIsNullAndNameAndIsDeletedFalse(userId, name);
+        } else {
+            folderOpt = folderRepo.findByUserIdAndParentIdAndNameAndIsDeletedFalse(userId, parentId, name);
+        }
 
-    public boolean isFolderNameValid(Long userId, String name){
-        Optional<Folder> folderOpt = folderRepo.findByUserIdAndNameAndIsDeletedFalse(userId, name);
         return folderOpt.isEmpty();
     }
-
-
 
 
 

@@ -42,7 +42,7 @@ public class FolderService {
     public ResponseEntity<FolderResponse> addFolder(Long userId, FolderRequest request) {
         Optional<User> userOpt = userRepo.findById(userId);
 
-        if (!commonService.isFolderNameValid(userId, request.getName())) {
+        if (!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())) {
             return ResponseEntity.badRequest().body(new FolderResponse("Folder already exists"));
         }
 
@@ -89,7 +89,7 @@ public class FolderService {
         folder.setIsDeleted(true);
         folder.setDeletedAt(LocalDateTime.now());
         folderRepo.save(folder);
-        snippetRepo.updateDeletedByUserIdAndFolderId(userId, folderId, true, LocalDateTime.now());
+        snippetRepo.updateDeletedByUserIdAndParentId(userId, folderId, true, LocalDateTime.now());
 
         return ResponseEntity.ok().body(new ApiResponse("Folder moved to trash"));
     }
@@ -109,7 +109,7 @@ public class FolderService {
             return ResponseEntity.badRequest().body(new ApiResponse("Folder is not in trash"));
         }
 
-        snippetRepo.deleteByUserIdAndFolderId(userId, folderId);
+        snippetRepo.deleteByUserIdAndParentId(userId, folderId);
         folderRepo.delete(folder);
 
         return ResponseEntity.ok().body(new ApiResponse("Folder permanently deleted"));
@@ -179,7 +179,7 @@ public class FolderService {
     public ResponseEntity<ApiResponse> recoverFolder(Long userId, Long folderId) {
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
         List<Snippet> snippets =
-                snippetRepo.findByUserIdAndFolderId(userId, folderId);
+                snippetRepo.findByUserIdAndParentId(userId, folderId);
 
         if (folderOpt.isEmpty()) {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
@@ -187,7 +187,13 @@ public class FolderService {
         Folder folder = folderOpt.get();
 
         String name = folder.getName();
-        if(!commonService.isFolderNameValid(userId, name)){
+
+        Long parentId = null;
+
+        if(folder.getParent() != null){
+            parentId = folder.getParent().getId();
+        }
+        if(!commonService.isFolderNameValid(userId,  parentId,   name)){
             return ResponseEntity.badRequest().body(new ApiResponse("This folder already exists"));
         }
 
@@ -196,7 +202,7 @@ public class FolderService {
         folderRepo.save(folder);
 
         if (!snippets.isEmpty()) {
-            snippetRepo.updateDeletedByUserIdAndFolderId(userId, folderId, false, null);
+            snippetRepo.updateDeletedByUserIdAndParentId(userId, folderId, false, null);
         }
 
         return ResponseEntity.ok().body(new ApiResponse("Folder successfully recovered"));
@@ -208,7 +214,7 @@ public class FolderService {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
         }
 
-        if(!commonService.isFolderNameValid(userId, request.getName())){
+        if(!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())){
             return ResponseEntity.badRequest().body(new ApiResponse("This folder already exists"));
         }
 
@@ -228,7 +234,7 @@ public class FolderService {
             return ResponseEntity.badRequest().body(new FolderCopyResponse("Invalid request"));
         }
 
-        if(!commonService.isFolderNameValid(userId, request.getName())){
+        if(!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())){
             return ResponseEntity.badRequest().body(new FolderCopyResponse("This folder already exists"));
         }
 
@@ -243,7 +249,7 @@ public class FolderService {
 
 
         List<Snippet> originalSnippets =
-                snippetRepo.findByUserIdAndFolderId(userId, folderId);
+                snippetRepo.findByUserIdAndParentId(userId, folderId);
 
         List<Snippet> newSnippets = new ArrayList<>();
         List<SnippetResponse> snippetResponses = new ArrayList<>();
@@ -252,7 +258,7 @@ public class FolderService {
             Snippet copy = new Snippet();
 
             copy.setUser(original.getUser());
-            copy.setFolder(savedFolder);
+            copy.setParent(savedFolder);
             copy.setName(original.getName());
             copy.setTitle(original.getTitle());
             copy.setBody(original.getBody());
@@ -279,6 +285,43 @@ public class FolderService {
 
         return ResponseEntity.ok(folderCopyResponse);
     }
+
+
+
+
+    @Transactional
+    public ResponseEntity<ApiResponse> moveFolder(Long userId, Long folderId, FolderRequest.Move request){
+        System.out.println("HELOOOOOOOOOOOOOOOOOOOOO");
+        Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
+        if (folderOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(new ApiResponse("folderOpt is empty"));
+        }
+
+        Folder folder = folderOpt.get();
+        String name = folder.getName();
+
+        if(!commonService.isSnippetNameValid(userId, request.parentId(), name)){
+            return ResponseEntity.badRequest().body(new ApiResponse("This file already exists"));
+        }
+
+        // move to root
+        if(request.parentId() == null){
+            folderRepo.moveFolder(null, folderId);
+            return ResponseEntity.ok().body(new ApiResponse("Folder successfully moved"));
+        }
+
+        // move to folder
+        Optional<Folder> parentOpt = folderRepo.findByUserIdAndId(userId, request.parentId());
+
+        if(parentOpt.isEmpty()){
+            return ResponseEntity.badRequest().body(new ApiResponse("parent Opt is empty"));
+        }
+
+        snippetRepo.moveSnippet(parentOpt.get(), folderId);
+
+        return ResponseEntity.ok().body(new ApiResponse("Folder successfully moved"));
+    }
+
 
 
 

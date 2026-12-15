@@ -32,6 +32,7 @@ export default function FileExplorer({
   const [openFolders, setOpenFolders] = useState([]);
   const [copy, setCopy] = useState([]);
   const [editingTarget, setEditingTarget] = useState(null);
+  const [movingTarget, setMovingTarget] = useState(null);
   const [pendingName, setPendingName] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
   const inputRef = useRef(null);
@@ -58,8 +59,8 @@ export default function FileExplorer({
         .sort((a, b) => b.isPinned - a.isPinned)
         .filter(
           (file) =>
-            file.folderId === null ||
-            !folders.some((folder) => folder.id === file.folderId),
+            file.parentId === null ||
+            !folders.some((folder) => folder.id === file.parentId),
         ),
     [files, folders],
   );
@@ -99,7 +100,7 @@ export default function FileExplorer({
     updateItemPinStatus,
     deleteItem,
     recoverFiles,
-    moveSnippet,
+    moveItem,
     renameItem,
     emptyRecycleBin,
     pasteItem,
@@ -119,6 +120,8 @@ export default function FileExplorer({
     setEditingTarget,
     creationType,
     openFile,
+    setMovingTarget,
+    movingTarget
   });
 
   useEffect(() => {
@@ -164,8 +167,8 @@ export default function FileExplorer({
     if (isSearching) {
       setSearchQuery("");
 
-      if (type === "FILE" && item.folderId) {
-        openFolder(item.folderId);
+      if (type === "FILE" && item.parentId) {
+        openFolder(item.parentId);
       }
 
       // let react finish updating before scrolling to item
@@ -263,10 +266,17 @@ export default function FileExplorer({
             className={styles.snippetFiles}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
-              const file = JSON.parse(e.dataTransfer.getData("file"));
+              const item = {...JSON.parse(e.dataTransfer.getData("item")), };
 
               // move snippet outside of folder
-              moveSnippet({ ...file, folderId: null }, file?.folderId, null);
+
+
+     if(!movingTarget) return;
+
+           moveItem({...item, parentId: null}, 
+          item?.parentId, null)
+
+
             }}
           >
             {page.showFolders &&
@@ -278,13 +288,14 @@ export default function FileExplorer({
                     folders = {folders}
                     files={files}
                     index={index}
-                    isOpen={openFolders.includes(index)}
+                    isOpen={openFolders.includes(folder?.id)}
+                    openFolders={openFolders}
                     setOpenFolders={setOpenFolders}
                     selectedItem={selectedItem}
                     setSelectedItem={setSelectedItem}
                     selectItem={selectItem}
                     updateItemPinStatus={updateItemPinStatus}
-                    moveSnippet={moveSnippet}
+                    moveItem={moveItem}
                     handleContextMenu={handleContextMenu}
                     editingTarget={editingTarget}
                     setEditingTarget={setEditingTarget}
@@ -294,6 +305,8 @@ export default function FileExplorer({
                     creationType={creationType}
                     setCreationType={setCreationType}
                     inputRef={inputRef}
+                    setMovingTarget={setMovingTarget}
+                    movingTarget={movingTarget}
                     createItem={createItem}
                     page={page}
                     contextMenu={contextMenu}
@@ -312,6 +325,8 @@ export default function FileExplorer({
                   updateItemPinStatus={updateItemPinStatus}
                   handleContextMenu={handleContextMenu}
                   editingTarget={editingTarget}
+                  movingTarget={movingTarget}
+                  setMovingTarget={setMovingTarget}
                   setEditingTarget={setEditingTarget}
                   renameItem={renameItem}
                   pendingName={pendingName}

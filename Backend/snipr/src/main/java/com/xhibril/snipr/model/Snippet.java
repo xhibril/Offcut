@@ -18,8 +18,8 @@ public class Snippet {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "folder_id", nullable = true)
-    private Folder folder;
+    @JoinColumn(name = "parent_id", nullable = true)
+    private Folder parent;
 
     private String name;
 
@@ -60,12 +60,12 @@ public class Snippet {
         this.user = user;
     }
 
-    public Folder getFolder() {
-        return folder;
+    public Folder getParent() {
+        return parent;
     }
 
-    public void setFolder(Folder folder) {
-        this.folder = folder;
+    public void setParent(Folder parent) {
+        this.parent = parent;
     }
 
     public String getName() {

@@ -124,7 +124,7 @@ export default function FileEditor({ setFiles, file, notify, page }) {
             body: snippet.body,
             title: snippet.title,
             tags: snippet.tags,
-            folderId: snippet.folderId,
+            parentId: snippet.parentId,
           }),
         },
         notify,

@@ -15,17 +15,17 @@ public class SnippetRequests {
             @NotBlank(message = "Enter a file name")
             @Size(max = 255, message = "File name cannot be more than 255 characters")
              String name,
-             Long folderId
+             Long parentId
     ){}
 
 
-    public record Move(Long folderId){}
+    public record Move(Long parentId){}
 
     public record Rename(
             @NotBlank(message = "Enter a file name")
             @Size(max = 255, message = "File name cannot be more than 255 characters")
             String name,
-            Long folderId
+            Long parentId
     ) {}
 
 
@@ -51,7 +51,7 @@ public class SnippetRequests {
             @NotBlank(message = "Enter a file name")
             @Size(max = 255, message = "File name cannot be more than 255 characters")
             String name,
-            Long folderId
+            Long parentId
     ) {}
 
 

@@ -42,7 +42,7 @@ public class SnippetService {
         Optional<User> userOpt = userRepo.findById(userId);
 
         if (userOpt.isPresent()) {
-            if(!commonService.isSnippetNameValid(userId, request.folderId(), request.name())){
+            if(!commonService.isSnippetNameValid(userId, request.parentId(), request.name())){
                 return ResponseEntity.badRequest().body(new SnippetResponse("This file already exists"));
             }
 
@@ -53,10 +53,10 @@ public class SnippetService {
             snippet.setName(request.name());
             snippet.setTitle("Untitled");
 
-            if (request.folderId() != null) {
-                Optional<Folder> folderOpt = folderRepo.findById(request.folderId());
+            if (request.parentId() != null) {
+                Optional<Folder> parentOpt = folderRepo.findById(request.parentId());
 
-                folderOpt.ifPresent(snippet::setFolder);
+                parentOpt.ifPresent(snippet::setParent);
             }
 
             Snippet savedSnippet = snippetRepo.save(snippet);
@@ -67,8 +67,8 @@ public class SnippetService {
             snippetResponse.setId(savedSnippet.getId());
             snippetResponse.setTitle(snippet.getTitle());
 
-            if (snippet.getFolder() != null) {
-                snippetResponse.setFolderId(snippet.getFolder().getId());
+            if (snippet.getParent() != null) {
+                snippetResponse.setFolderId(snippet.getParent().getId());
             }
 
             return ResponseEntity.ok().body(snippetResponse);
@@ -80,7 +80,7 @@ public class SnippetService {
 
     @Transactional
     public ResponseEntity<ApiResponse> moveSnippet(Long userId, Long snippetId, SnippetRequests.Move request) {
-        Optional<Snippet> snippetOpt = snippetRepo.findById(snippetId);
+        Optional<Snippet> snippetOpt = snippetRepo.findByUserIdAndId(userId, snippetId);
 
         if (snippetOpt.isEmpty()) {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
@@ -88,23 +88,17 @@ public class SnippetService {
 
         Snippet snippet = snippetOpt.get();
         String name = snippet.getName();
-        if(!commonService.isSnippetNameValid(userId, request.folderId(), name)){
+        if(!commonService.isSnippetNameValid(userId, request.parentId(), name)){
+            System.out.println("JUST HOW");
             return ResponseEntity.badRequest().body(new ApiResponse("This file already exists"));
         }
 
-
-        User userSnippet = snippet.getUser();
-
-        if (!userSnippet.getId().equals(userId)) {
-            return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
-        }
-
-        if (request.folderId() == null) {
+        if (request.parentId() == null) {
             snippetRepo.moveSnippet(null, snippetId);
             return ResponseEntity.ok().body(new ApiResponse("Snippet successfully moved"));
         }
 
-        Optional<Folder> folderOpt = folderRepo.findById(request.folderId());
+        Optional<Folder> folderOpt = folderRepo.findById(request.parentId());
 
         if (folderOpt.isEmpty()) {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
@@ -180,8 +174,8 @@ public class SnippetService {
 
     public SnippetResponse toSnippetResponse(Snippet snippet) {
         SnippetResponse snippetResponse = new SnippetResponse();
-        if (snippet.getFolder() != null) {
-            Folder folder = snippet.getFolder();
+        if (snippet.getParent() != null) {
+            Folder folder = snippet.getParent();
             snippetResponse.setFolderId(folder.getId());
         }
 
@@ -245,8 +239,8 @@ public class SnippetService {
             SnippetResponse snippetRes = new SnippetResponse();
             snippetRes.setId(snippet.getId());
 
-            if (snippet.getFolder() != null) {
-                snippetRes.setFolderId(snippet.getFolder().getId());
+            if (snippet.getParent() != null) {
+                snippetRes.setFolderId(snippet.getParent().getId());
             }
 
             snippetRes.setTitle(snippet.getTitle());
@@ -272,7 +266,7 @@ public class SnippetService {
 
 
         String name = snippet.getName();
-        Long folderId = snippet.getFolder() == null ? null : snippet.getFolder().getId();
+        Long folderId = snippet.getParent() == null ? null : snippet.getParent().getId();
         if(!commonService.isSnippetNameValid(userId, folderId, name)){
             return ResponseEntity.badRequest().body(new ApiResponse("This file already exists"));
         }
@@ -295,7 +289,7 @@ public class SnippetService {
         }
 
         Snippet snippet = snippetOpt.get();
-        Long folderId = snippet.getFolder() == null ? null : snippet.getFolder().getId();
+        Long folderId = snippet.getParent() == null ? null : snippet.getParent().getId();
         if(!commonService.isSnippetNameValid(userId, folderId, request.name())){
             return ResponseEntity.badRequest().body(new ApiResponse("This file already exists"));
         }
@@ -318,7 +312,7 @@ public class SnippetService {
             return ResponseEntity.badRequest().body(new SnippetResponse("Invalid request"));
         }
 
-        if(!commonService.isSnippetNameValid(userId, request.folderId(), request.name())){
+        if(!commonService.isSnippetNameValid(userId, request.parentId(), request.name())){
             return ResponseEntity.badRequest().body(new SnippetResponse("This file already exists"));
         }
 
@@ -334,9 +328,9 @@ public class SnippetService {
         copy.setBody(original.getBody());
         copy.setTags(original.getTags());
         copy.setTags(new ArrayList<>(original.getTags()));
-        if (request.folderId() != null) {
-            Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, request.folderId());
-            folderOpt.ifPresent(copy::setFolder);
+        if (request.parentId() != null) {
+            Optional<Folder> parentOpt = folderRepo.findByUserIdAndId(userId, request.parentId());
+            parentOpt.ifPresent(copy::setParent);
         }
 
         Snippet savedSnippet = snippetRepo.save(copy);
@@ -350,8 +344,8 @@ public class SnippetService {
         response.setMessage("Snippet successfully copied");
 
 
-        if (request.folderId() != null) {
-            Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, request.folderId());
+        if (request.parentId() != null) {
+            Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, request.parentId());
             folderOpt.ifPresent(folder -> response.setFolderId(folder.getId()));
         }
 

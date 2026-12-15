@@ -132,6 +132,11 @@
 }
 
 
+.folderChild, .folderFiles {
+  padding-left:.5rem;
+}
+
+
 
 
 

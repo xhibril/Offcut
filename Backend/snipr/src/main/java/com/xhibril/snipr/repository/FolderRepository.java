@@ -19,6 +19,11 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
     Optional<Folder> findByUserIdAndId(Long userId, Long folderId);
 
 
+    @Modifying
+    @Query("UPDATE Folder f SET f.parent = :parent WHERE f.id = :id")
+    void moveFolder(@Param("parent") Folder parent,
+                     @Param("id") Long id);
+
     List<Folder> findByUserIdAndIsDeletedFalse(Long userId);
 
     @Modifying
@@ -56,4 +61,8 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
 
 
     Optional<Folder> findByUserIdAndNameAndIsDeletedFalse(Long userId, String name);
+
+    Optional<Folder> findByUserIdAndParentIsNullAndNameAndIsDeletedFalse(Long userId, String name);
+
+    Optional<Folder> findByUserIdAndParentIdAndNameAndIsDeletedFalse(Long userId, Long parentId, String name);
 }

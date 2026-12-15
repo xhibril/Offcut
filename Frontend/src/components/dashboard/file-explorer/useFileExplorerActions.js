@@ -1,6 +1,6 @@
 import { DEFAULT_FAILURE_MESSAGE } from "../../ui/SmallComponents.jsx";
 import apiFetch from "../../utils/Api.jsx";
-import { ValidateFileName } from "../../utils/Validation.jsx";
+import { ValidateItemName } from "../../utils/Validation.jsx";
 
 export default function useFileExplorerActions({
   folders,
@@ -17,6 +17,8 @@ export default function useFileExplorerActions({
   setPendingName,
   setEditingTarget,
   creationType,
+  setMovingTarget,
+  movingTarget
 }) {
   function getItemConfig(type) {
     const isFolder = type === "FOLDER";
@@ -88,7 +90,7 @@ export default function useFileExplorerActions({
     // opt update
     if (isFolder) {
       setFolders((prev) => prev.filter((folder) => folder.id !== item.id));
-      setFiles((prev) => prev.filter((file) => file.folderId !== item.id));
+      setFiles((prev) => prev.filter((file) => file.parentId !== item.id));
     } else {
       setFiles((prev) => prev.filter((file) => file.id !== item.id));
     }
@@ -149,60 +151,95 @@ export default function useFileExplorerActions({
     );
   }
 
-  async function moveSnippet(item, previousFolderId, currentFolderId) {
+  async function moveItem(item, previousFolderId, currentFolderId) {
+    const isFolder = movingTarget === "FOLDER";
+
     // moved around in same space
     if (previousFolderId === currentFolderId) return;
 
-    const folderId = item?.folderId;
+    let parentId = item?.parentId;
 
     // get files in same space
-    const itemsInSameSpace = files.filter(
-      (file) => (file?.folderId ?? null) === folderId,
-    );
+    let itemsInSameSpace;
 
-    const nameRes = ValidateFileName(item?.name, itemsInSameSpace, "FILE");
+    if(!isFolder){
+      itemsInSameSpace = files.filter(
+      (file) => (file?.parentId ?? null) === parentId);
+    } else {
+      itemsInSameSpace = folders.filter((folder) => (folder?.parentId ?? null) === parentId);
+    }
+
+
+
+    const nameRes = ValidateItemName(item?.name, itemsInSameSpace, isFolder ? "FOLDER" : "FILE");
 
     if (!nameRes) {
-      notify("This file already exists", "ERROR");
+      notify(`This ${isFolder ? " folder" : "file"} already exists`, "ERROR");
       return;
     }
 
-    const path = `/snippets/${item.id}`;
-    const previousFiles = files;
+
+    const path = isFolder ? `/folders/${item.id}` : `/snippets/${item.id}`;
+
+    const previousItems = isFolder ? folders : files;
 
     // opt update
-    setFiles((prev) =>
+    
+    if(isFolder){
+
+      setFolders((prev) => 
+      prev.map((folder) => folder?.id === item?.id ? {...folder, parentId: item.parentId} : folder));
+
+    } else {
+     
+
+     setFiles((prev) =>
       prev.map((file) =>
-        file.id === item.id ? { ...file, folderId: item.folderId } : file,
+        file.id === item.id ? { ...file, parentId: item.parentId } : file,
       ),
     );
+    }
+
+
 
     const res = await apiFetch(
       path,
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folderId: item.folderId }),
+        body: JSON.stringify({parentId: parentId}),
       },
       notify,
       nav,
     );
 
     if (!res) {
-      setFiles(previousFiles);
+
+
+
+      isFolder ? setFolders(previousItems) : setFiles(previousItems);
+
       return;
     }
 
     if (!res.ok) {
       const data = await res.json();
       notify(
-        data.message || "Could not move snippet, pleasey try again",
+        data.message || `Could not move ${isFolder ? "folder" : "file"}, please try again`,
         "ERROR",
       );
-      setFiles(previousFiles);
+      isFolder ? setFolders(previousItems) : setFiles(previousItems);
       return;
     }
   }
+
+
+
+
+
+
+
+
 
   async function renameItem(item, type, pendingName) {
     // same name
@@ -226,16 +263,17 @@ export default function useFileExplorerActions({
 
     // get files in same space
     if (!isFolder) {
-      const folderId = !isFolder ? (item?.folderId ?? null) : null;
+      const parentId = !isFolder ? (item?.parentId ?? null) : null;
+
       filesInSameSpace = files.filter(
-        (file) => (file?.folderId ?? null) === folderId,
+        (file) => (file?.parentId ?? null) === parentId,
       );
     } else {
       // folders
       filesInSameSpace = [...folders];
     }
 
-    const finalName = ValidateFileName(pendingName, filesInSameSpace, type);
+    const finalName = ValidateItemName(pendingName, filesInSameSpace, type);
 
     if (!finalName) {
       notify(`This ${isFolder ? "folder" : "file"} already exists`, "ERROR");
@@ -328,7 +366,7 @@ export default function useFileExplorerActions({
     }
   }
 
-  async function pasteItem(item, type, folderId) {
+  async function pasteItem(item, type, parentId) {
     const { isFolder, basePath } = getItemConfig(type);
 
     const path = `${basePath}/${item.id}/copy`;
@@ -338,7 +376,7 @@ export default function useFileExplorerActions({
     // get files in same space
     if (!isFolder) {
       itemsInSameSpace = files.filter(
-        (file) => (file?.folderId ?? null) === folderId,
+        (file) => (file?.parentId ?? null) === parentId,
       );
     } else {
       itemsInSameSpace = [...folders];
@@ -366,18 +404,18 @@ export default function useFileExplorerActions({
       setFolders((prev) => [...prev, optimisticFolder]);
 
       // check if folder has files inside
-      const filesToPaste = files.filter((file) => file.folderId === item.id);
+      const filesToPaste = files.filter((file) => file.parentId === item.id);
 
       const finalizedFilesToPaste = filesToPaste.map((file) => ({
         ...file,
         id: crypto.randomUUID(),
-        folderId: placeholderId,
+        parentId: placeholderId,
       }));
 
       setFiles((prev) => [...prev, ...finalizedFilesToPaste]);
     } else {
       const optimisticFile = {
-        folderId: folderId,
+        parentId: parentId,
         name: itemName,
         id: placeholderId,
       };
@@ -390,7 +428,7 @@ export default function useFileExplorerActions({
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: itemName, folderId: folderId }),
+        body: JSON.stringify({ name: itemName, parentId: parentId }),
       },
       notify,
       nav,
@@ -420,10 +458,10 @@ export default function useFileExplorerActions({
       );
 
       setFiles((prev) => [
-        ...prev.filter((file) => file.folderId !== placeholderId),
+        ...prev.filter((file) => file.parentId !== placeholderId),
         ...data.snippets.map((snippet) => ({
           ...snippet,
-          folderId: data.folder.id,
+          parentId: data.folder.id,
         })),
       ]);
     } else {
@@ -437,6 +475,8 @@ export default function useFileExplorerActions({
     const { isFolder, basePath, collection, setCollection } =
       getItemConfig(creationType);
 
+
+
     if (itemName.length > 255) {
       notify(
         `${isFolder ? "Folder" : "File"} cannot be more than 255 characters`,
@@ -446,18 +486,25 @@ export default function useFileExplorerActions({
 
     let filesInSameSpace;
 
-    const folderId =  selectedItem?.data.id;
+    const parentId =  selectedItem?.data?.id;
 
-    // get files in same space
-    if (!isFolder) {
-      filesInSameSpace = files.filter(
-        (file) => (file?.folderId ?? null) === folderId,
-      );
+
+
+    // get folders in same space
+    if (isFolder) {
+      filesInSameSpace = folders.filter(
+        (folder) => (folder?.parentId ?? null) === parentId);
+
     } else {
-      filesInSameSpace = [...folders];
+
+      // get files in same space
+     filesInSameSpace = files.filter(
+        (file) => (file?.parentId ?? null) === parentId,
+      );
+
     }
 
-    const finalName = ValidateFileName(
+    const finalName = ValidateItemName(
       itemName,
       filesInSameSpace,
       creationType,
@@ -470,9 +517,7 @@ export default function useFileExplorerActions({
 
     const previous = collection;
 
-    const newItem = isFolder
-      ? { name: finalName, parentId: folderId }
-      : { name: finalName, folderId: folderId };
+    const newItem  = { name: finalName, parentId: parentId }
 
     setCollection((prev) => [...prev, newItem]);
 
@@ -514,7 +559,7 @@ export default function useFileExplorerActions({
     updateItemPinStatus,
     deleteItem,
     recoverFiles,
-    moveSnippet,
+    moveItem,
     renameItem,
     emptyRecycleBin,
     pasteItem,

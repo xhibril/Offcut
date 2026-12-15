@@ -108,4 +108,13 @@ public class FolderController {
         return folderService.copyFolder(userId, folderId, request);
     }
 
+
+    @PatchMapping("/folders/{folderId}")
+    public ResponseEntity<ApiResponse> moveFolder(@PathVariable Long folderId,
+                                                  @RequestBody FolderRequest.Move request,
+                                                  HttpServletRequest req){
+        Long userId = authService.getAuthenticatedId(req);
+        return folderService.moveFolder(userId, folderId, request);
+    }
+
 }

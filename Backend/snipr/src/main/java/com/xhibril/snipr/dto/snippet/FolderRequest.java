@@ -50,4 +50,7 @@ public class FolderRequest {
     public void setFolderId(Long folderId) {
         this.folderId = folderId;
     }
+
+
+    public record Move(Long parentId){}
 }

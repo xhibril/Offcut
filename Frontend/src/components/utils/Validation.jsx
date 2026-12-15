@@ -127,7 +127,7 @@ export function ValidateUsername(username) {
   return "VALID";
 }
 
-export function ValidateFileName(name, itemsInSameSpace, type) {
+export function ValidateItemName(name, itemsInSameSpace, type) {
   if (itemsInSameSpace.some((item) => item?.name === name)) {
     return null;
   }

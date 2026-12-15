@@ -12,6 +12,7 @@ export default function FolderItem({
 
   index,
   isOpen,
+  openFolders,
   setOpenFolders,
   page,
 
@@ -19,12 +20,14 @@ export default function FolderItem({
   selectItem,
 
   updateItemPinStatus,
-  moveSnippet,
+  moveItem,
   handleContextMenu,
   contextMenu,
 
   editingTarget,
   setEditingTarget,
+  setMovingTarget,
+  movingTarget,
   renameItem,
   pendingName,
   setPendingName,
@@ -36,7 +39,7 @@ export default function FolderItem({
   setSelectedItem,
   setContextMenu,
 }) {
-  const folderFiles = files.filter((file) => file.folderId === folder.id);
+  const folderFiles = files.filter((file) => file.parentId === folder.id);
 
   const folderChildren = folders.filter((f) => folder.id === f.parentId);
 
@@ -52,22 +55,31 @@ export default function FolderItem({
     <div
       id={`FOLDER-${folder.id}`}
       className={styles.folderItem}
-      onDragOver={(e) => e.preventDefault()}
+         draggable
+      onDragStart={(e) => {
+          e.stopPropagation();
+            setMovingTarget("FOLDER");
+          
+        e.dataTransfer.setData("item", JSON.stringify(folder));
+      }}
+      onDragOver={(e) => {e.preventDefault()
+    
+
+      
+      }
+        
+      }
       onDrop={(e) => {
         e.stopPropagation();
+      
 
-        const file = JSON.parse(e.dataTransfer.getData("file"));
+        const item = JSON.parse(e.dataTransfer.getData("item"));
 
-        if (file.folderId !== folder.id) {
-          moveSnippet(
-            {
-              ...file,
-              folderId: folder.id,
-            },
-            file?.folderId,
-            folder.id,
-          );
-        }
+
+       if(!movingTarget) return;
+
+        moveItem({...item, parentId: folder.id}, item?.parentId, folder.id)
+
       }}
     >
       <div
@@ -78,9 +90,9 @@ export default function FolderItem({
           selectItem(folder, "FOLDER");
 
           setOpenFolders((prev) =>
-            prev.includes(index)
-              ? prev.filter((i) => i !== index)
-              : [...prev, index],
+            prev.includes(folder?.id)
+              ? prev.filter((i) => i !== folder?.id)
+              : [...prev, folder?.id],
           );
         }}
         onContextMenu={(e) => handleContextMenu(e, folder, "FOLDER")}
@@ -151,60 +163,67 @@ export default function FolderItem({
             </span>
           )}
         </div>
-
-        <div className={styles.folderChildren}>
-          {folderChildren.map((folder) => (
-            <FolderItem
-              key={folder.id}
-              folder={folder}
-              folders={folders}
-              files={files}
-              index={index}
-              isOpen={true}
-              setOpenFolders={setOpenFolders}
-              selectedItem={selectedItem}
-              setSelectedItem={setSelectedItem}
-              selectItem={selectItem}
-              updateItemPinStatus={updateItemPinStatus}
-              moveSnippet={moveSnippet}
-              handleContextMenu={handleContextMenu}
-              editingTarget={editingTarget}
-              setEditingTarget={setEditingTarget}
-              renameItem={renameItem}
-              pendingName={pendingName}
-              setPendingName={setPendingName}
-              creationType={creationType}
-              setCreationType={setCreationType}
-              inputRef={inputRef}
-              createItem={createItem}
-              page={page}
-              contextMenu={contextMenu}
-              setContextMenu={setContextMenu}
-            />
-          ))}
-        </div>
       </div>
 
       {page.itemActions.includes("openFolders") && isOpen && (
-        <div className={styles.folderFiles}>
-          {folderFiles.map((file) => (
-            <FileItem
-              key={file.id}
-              file={file}
-              selectedItem={selectedItem}
-              selectItem={selectItem}
-              updateItemPinStatus={updateItemPinStatus}
-              handleContextMenu={handleContextMenu}
-              page={page}
-              renameItem={renameItem}
-              pendingName={pendingName}
-              setPendingName={setPendingName}
-              editingTarget={editingTarget}
-              setEditingTarget={setEditingTarget}
-              contextMenu={contextMenu}
-            />
-          ))}
-        </div>
+        <>
+          <div className={styles.folderChild}>
+            {folderChildren.map((folder) => (
+              <FolderItem
+                key={folder.id}
+                folder={folder}
+                folders={folders}
+                files={files}
+                index={index}
+                isOpen={openFolders.includes(folder?.id)}
+                openFolders={openFolders}
+                setOpenFolders={setOpenFolders}
+                selectedItem={selectedItem}
+                setSelectedItem={setSelectedItem}
+                selectItem={selectItem}
+                updateItemPinStatus={updateItemPinStatus}
+                moveItem={moveItem}
+                handleContextMenu={handleContextMenu}
+                editingTarget={editingTarget}
+                setEditingTarget={setEditingTarget}
+                renameItem={renameItem}
+                pendingName={pendingName}
+                setPendingName={setPendingName}
+                creationType={creationType}
+                setCreationType={setCreationType}
+                inputRef={inputRef}
+                createItem={createItem}
+                setMovingTarget={setMovingTarget}
+                movingTarget={movingTarget}
+                page={page}
+                contextMenu={contextMenu}
+                setContextMenu={setContextMenu}
+              />
+            ))}
+          </div>
+
+          <div className={styles.folderFiles}>
+            {folderFiles.map((file) => (
+              <FileItem
+                key={file.id}
+                file={file}
+                selectedItem={selectedItem}
+                selectItem={selectItem}
+                updateItemPinStatus={updateItemPinStatus}
+                handleContextMenu={handleContextMenu}
+                page={page}
+                renameItem={renameItem}
+                pendingName={pendingName}
+                setPendingName={setPendingName}
+                editingTarget={editingTarget}
+                movingTarget = {movingTarget}
+                setMovingTarget={setMovingTarget}
+                setEditingTarget={setEditingTarget}
+                contextMenu={contextMenu}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {creationType &&

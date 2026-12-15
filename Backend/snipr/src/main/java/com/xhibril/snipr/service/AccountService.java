@@ -322,11 +322,11 @@ public class AccountService {
                 ExportData.ExportedFile es = new ExportData.ExportedFile(
                         snippet.getName(), snippet.getTitle(), snippet.getBody(), snippet.getTags(), snippet.getIsPinned()
                 );
-                if (snippet.getFolder() == null) {
+                if (snippet.getParent() == null) {
                     exportedRootFiles.add(es);
                 } else {
                     // if folder id exists as a key add exported file, otherwise create new array
-                    byFolder.computeIfAbsent(snippet.getFolder().getId(), key -> new ArrayList<>()).add(es);
+                    byFolder.computeIfAbsent(snippet.getParent().getId(), key -> new ArrayList<>()).add(es);
                 }
 
 

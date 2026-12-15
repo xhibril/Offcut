@@ -16,13 +16,13 @@ import java.util.Optional;
 public interface SnippetRepository extends JpaRepository<Snippet, Long> {
 
     @Modifying
-    @Query("UPDATE Snippet s SET s.folder = :folder WHERE s.id = :id")
-    void moveSnippet(@Param("folder") Folder folder,
+    @Query("UPDATE Snippet s SET s.parent = :parent WHERE s.id = :id")
+    void moveSnippet(@Param("parent") Folder parent,
                      @Param("id") Long id);
 
     Optional<Snippet> findByUserIdAndId(Long userId, Long snippetId);
 
-    void deleteByUserIdAndFolderId(Long userId, Long folderId);
+    void deleteByUserIdAndParentId(Long userId, Long folderId);
 
 
 
@@ -37,9 +37,9 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
 
 
     @Modifying
-    @Query("UPDATE Snippet s SET s.isDeleted = :isDeleted, s.deletedAt = :deletedAt WHERE s.user.id = :userId AND s.folder.id = :folderId")
-    void updateDeletedByUserIdAndFolderId(@Param("userId") Long userId,
-                                          @Param("folderId") Long folderId,
+    @Query("UPDATE Snippet s SET s.isDeleted = :isDeleted, s.deletedAt = :deletedAt WHERE s.user.id = :userId AND s.parent.id = :parentId")
+    void updateDeletedByUserIdAndParentId(@Param("userId") Long userId,
+                                          @Param("parentId") Long parentId,
                                           @Param("isDeleted") Boolean isDeleted,
                                           @Param("deletedAt") LocalDateTime deletedAt);
 
@@ -66,14 +66,14 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
             """)
     void deleteExpiredFiles(@Param("time") LocalDateTime time);
 
-    List<Snippet> findByUserIdAndFolderId(Long userId, Long folderId);
+    List<Snippet> findByUserIdAndParentId(Long userId, Long folderId);
 
 
     @Query("""
             SELECT s FROM Snippet s 
-            LEFT JOIN s.folder f
+            LEFT JOIN s.parent p
             WHERE s.user.id = :userId
-            AND (s.isPinned = true OR f.isPinned = true)
+            AND (s.isPinned = true OR p.isPinned = true)
             AND s.isDeleted = false
             """)
     List<Snippet> findStarredSnippets(@Param("userId") Long userId);
@@ -84,9 +84,9 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
     void deleteAllByUser(User user);
 
 
-    Optional<Snippet> findByUserIdAndFolderIsNullAndNameAndIsDeletedFalse(Long userId, String name);
+    Optional<Snippet> findByUserIdAndParentIsNullAndNameAndIsDeletedFalse(Long userId, String name);
 
 
 
-    Optional<Snippet> findByUserIdAndFolderIdAndNameAndIsDeletedFalse(Long userId, Long folderId, String name);
+    Optional<Snippet> findByUserIdAndParentIdAndNameAndIsDeletedFalse(Long userId, Long folderId, String name);
 }

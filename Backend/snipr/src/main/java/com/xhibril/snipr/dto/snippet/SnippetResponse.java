@@ -8,7 +8,7 @@ public class SnippetResponse {
     private String name;
     private String body;
     private String title;
-    private Long folderId;
+    private Long parentId;
     private String message;
     private Boolean isPinned;
     private List<String> tags;
@@ -23,7 +23,7 @@ public class SnippetResponse {
             String body,
             List<String> tags,
             Boolean isPinned,
-            Long folderId
+            Long parentId
     ) {
         this.id = id;
         this.name = name;
@@ -31,7 +31,7 @@ public class SnippetResponse {
         this.body = body;
         this.tags = tags;
         this.isPinned = isPinned;
-        this.folderId = folderId;
+        this.parentId = parentId;
     }
 
 
@@ -74,12 +74,12 @@ public class SnippetResponse {
         this.title = title;
     }
 
-    public Long getFolderId() {
-        return folderId;
+    public Long getParentId() {
+        return parentId;
     }
 
-    public void setFolderId(Long folderId) {
-        this.folderId = folderId;
+    public void setFolderId(Long parentId) {
+        this.parentId = parentId;
     }
 
     public String getMessage() {
