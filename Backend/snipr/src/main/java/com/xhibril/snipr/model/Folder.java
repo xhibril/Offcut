@@ -1,6 +1,8 @@
 package com.xhibril.snipr.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -24,6 +26,7 @@ public class Folder {
 
     @ManyToOne
     @JoinColumn(name = "parent_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Folder parent;
 
     public Long getId() { return id; }

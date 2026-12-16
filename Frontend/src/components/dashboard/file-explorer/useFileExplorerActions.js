@@ -18,7 +18,7 @@ export default function useFileExplorerActions({
   setEditingTarget,
   creationType,
   setMovingTarget,
-  movingTarget
+  movingTarget,
 }) {
   function getItemConfig(type) {
     const isFolder = type === "FOLDER";
@@ -74,6 +74,25 @@ export default function useFileExplorerActions({
     }
   }
 
+  function findSubFolders(item, subFolders) {
+    // find current subfolders
+    const currentSubFolders = folders.filter(
+      (folder) => folder.parentId === item.id,
+    );
+
+    if (currentSubFolders.length <= 0) {
+      return;
+    }
+
+    // add those subfolders to an array
+    subFolders.push(...currentSubFolders);
+
+    // repeat same thing for those subfolders too
+    currentSubFolders.forEach((subFolder) => {
+      findSubFolders(subFolder, subFolders);
+    });
+  }
+
   async function deleteAndRecoverHelper(
     item,
     type,
@@ -89,8 +108,20 @@ export default function useFileExplorerActions({
 
     // opt update
     if (isFolder) {
-      setFolders((prev) => prev.filter((folder) => folder.id !== item.id));
-      setFiles((prev) => prev.filter((file) => file.parentId !== item.id));
+      let foldersArr = [];
+      findSubFolders(item, foldersArr);
+
+      foldersArr.unshift(item); // add root folder
+
+      // filter out the root folder, subfolders and files
+      foldersArr.forEach((subFolder) => {
+        setFolders((prev) =>
+          prev.filter((folder) => folder.id !== subFolder.id),
+        );
+        setFiles((prev) =>
+          prev.filter((file) => file.parentId !== subFolder.id),
+        );
+      });
     } else {
       setFiles((prev) => prev.filter((file) => file.id !== item.id));
     }
@@ -111,6 +142,7 @@ export default function useFileExplorerActions({
       return;
     }
 
+    // if item was selected or open when deleting or recovering unselect it
     if (selectedItem?.type === type && selectedItem?.data.id === item.id) {
       setSelectedItem(null);
     }
@@ -162,61 +194,61 @@ export default function useFileExplorerActions({
     // get files in same space
     let itemsInSameSpace;
 
-    if(!isFolder){
+    if (!isFolder) {
       itemsInSameSpace = files.filter(
-      (file) => (file?.parentId ?? null) === parentId);
+        (file) => (file?.parentId ?? null) === parentId,
+      );
     } else {
-      itemsInSameSpace = folders.filter((folder) => (folder?.parentId ?? null) === parentId);
+      itemsInSameSpace = folders.filter(
+        (folder) => (folder?.parentId ?? null) === parentId,
+      );
     }
 
-
-
-    const nameRes = ValidateItemName(item?.name, itemsInSameSpace, isFolder ? "FOLDER" : "FILE");
+    const nameRes = ValidateItemName(
+      item?.name,
+      itemsInSameSpace,
+      isFolder ? "FOLDER" : "FILE",
+    );
 
     if (!nameRes) {
       notify(`This ${isFolder ? " folder" : "file"} already exists`, "ERROR");
       return;
     }
 
-
     const path = isFolder ? `/folders/${item.id}` : `/snippets/${item.id}`;
 
     const previousItems = isFolder ? folders : files;
 
     // opt update
-    
-    if(isFolder){
 
-      setFolders((prev) => 
-      prev.map((folder) => folder?.id === item?.id ? {...folder, parentId: item.parentId} : folder));
-
+    if (isFolder) {
+      setFolders((prev) =>
+        prev.map((folder) =>
+          folder?.id === item?.id
+            ? { ...folder, parentId: item.parentId }
+            : folder,
+        ),
+      );
     } else {
-     
-
-     setFiles((prev) =>
-      prev.map((file) =>
-        file.id === item.id ? { ...file, parentId: item.parentId } : file,
-      ),
-    );
+      setFiles((prev) =>
+        prev.map((file) =>
+          file.id === item.id ? { ...file, parentId: item.parentId } : file,
+        ),
+      );
     }
-
-
 
     const res = await apiFetch(
       path,
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({parentId: parentId}),
+        body: JSON.stringify({ parentId: parentId }),
       },
       notify,
       nav,
     );
 
     if (!res) {
-
-
-
       isFolder ? setFolders(previousItems) : setFiles(previousItems);
 
       return;
@@ -225,21 +257,14 @@ export default function useFileExplorerActions({
     if (!res.ok) {
       const data = await res.json();
       notify(
-        data.message || `Could not move ${isFolder ? "folder" : "file"}, please try again`,
+        data.message ||
+          `Could not move ${isFolder ? "folder" : "file"}, please try again`,
         "ERROR",
       );
       isFolder ? setFolders(previousItems) : setFiles(previousItems);
       return;
     }
   }
-
-
-
-
-
-
-
-
 
   async function renameItem(item, type, pendingName) {
     // same name
@@ -391,29 +416,55 @@ export default function useFileExplorerActions({
       itemName = `${item.name} - Copy (${counter})`;
       counter++;
     }
+
     const previousFolders = folders;
     const previousFiles = files;
 
     // opt update
     if (isFolder) {
-      const optimisticFolder = {
-        id: placeholderId,
-        name: itemName,
-      };
+      let subFolders = [];
+      findSubFolders(item, subFolders);
 
-      setFolders((prev) => [...prev, optimisticFolder]);
+      // store placeholder id alongside real folder id
+      const newIds = { [item.id]: placeholderId };
+      const optimisticFolders = [
+        { id: placeholderId, name: itemName, parentId: parentId ?? null },
+      ];
 
-      // check if folder has files inside
-      const filesToPaste = files.filter((file) => file.parentId === item.id);
+      subFolders.forEach((sub) => {
+        // create new placeholder id w folder id
+        newIds[sub.id] = crypto.randomUUID();
 
-      const finalizedFilesToPaste = filesToPaste.map((file) => ({
-        ...file,
-        id: crypto.randomUUID(),
-        parentId: placeholderId,
-      }));
+        optimisticFolders.push({
+          id: newIds[sub.id],
+          name: sub.name,
+          parentId: newIds[sub.parentId], // get placeholder id of its parent
+        });
+      });
 
-      setFiles((prev) => [...prev, ...finalizedFilesToPaste]);
+      // copy files
+
+      const optimisticFiles = [];
+
+      [item, ...subFolders].forEach((sub) => {
+        const filteredFiles = files.filter(
+          (file) => file.parentId === sub.id,
+        );
+
+        filteredFiles.map((file) =>
+          optimisticFiles.push({
+            ...file,
+            id: crypto.randomUUID(),
+            parentId: newIds[sub.id],
+          }),
+        );
+      });
+
+
+      setFiles((prev) => [...prev, ...optimisticFiles]);
+      setFolders((prev) => [...prev, ...optimisticFolders]);
     } else {
+      
       const optimisticFile = {
         parentId: parentId,
         name: itemName,
@@ -422,6 +473,8 @@ export default function useFileExplorerActions({
 
       setFiles((prev) => [...prev, optimisticFile]);
     }
+
+    return;
 
     const res = await apiFetch(
       path,
@@ -475,8 +528,6 @@ export default function useFileExplorerActions({
     const { isFolder, basePath, collection, setCollection } =
       getItemConfig(creationType);
 
-
-
     if (itemName.length > 255) {
       notify(
         `${isFolder ? "Folder" : "File"} cannot be more than 255 characters`,
@@ -486,22 +537,18 @@ export default function useFileExplorerActions({
 
     let filesInSameSpace;
 
-    const parentId =  selectedItem?.data?.id;
-
-
+    const parentId = selectedItem?.data?.id ?? null;
 
     // get folders in same space
     if (isFolder) {
       filesInSameSpace = folders.filter(
-        (folder) => (folder?.parentId ?? null) === parentId);
-
+        (folder) => (folder?.parentId ?? null) === parentId,
+      );
     } else {
-
       // get files in same space
-     filesInSameSpace = files.filter(
+      filesInSameSpace = files.filter(
         (file) => (file?.parentId ?? null) === parentId,
       );
-
     }
 
     const finalName = ValidateItemName(
@@ -517,7 +564,7 @@ export default function useFileExplorerActions({
 
     const previous = collection;
 
-    const newItem  = { name: finalName, parentId: parentId }
+    const newItem = { name: finalName, parentId: parentId };
 
     setCollection((prev) => [...prev, newItem]);
 

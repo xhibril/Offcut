@@ -30,11 +30,13 @@ export default function FileExplorer({
   const [filterTags, setFilterTags] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [openFolders, setOpenFolders] = useState([]);
+  const [subFolders, setSubFolders] = useState([]);
   const [copy, setCopy] = useState([]);
   const [editingTarget, setEditingTarget] = useState(null);
   const [movingTarget, setMovingTarget] = useState(null);
   const [pendingName, setPendingName] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
+
   const inputRef = useRef(null);
 
   const [isExpanded, setIsExpanded] = useState(true);
@@ -43,12 +45,17 @@ export default function FileExplorer({
   const page = PAGE_CONFIG[activePage] ?? PAGE_CONFIG.ALL;
 
   const fileExplorerRef = useRef(null);
+
+
   // compare two folders/files at a time
   // pinned = 1 gets placed before unpinned = 0
   const sortedFolders = useMemo(
     () =>
       folders
-        .filter((folder) => folder.parentId === null)
+        .filter((folder) => 
+            folder.parentId === null || // root items
+            !folders.some((f) => f.id === folder.parentId)) // items whose parent dont exist for bin
+
         .sort((a, b) => b.isPinned - a.isPinned),
     [folders],
   );
@@ -59,8 +66,8 @@ export default function FileExplorer({
         .sort((a, b) => b.isPinned - a.isPinned)
         .filter(
           (file) =>
-            file.parentId === null ||
-            !folders.some((folder) => folder.id === file.parentId),
+            file.parentId === null ||   
+            !folders.some((folder) => folder.id === file.parentId), 
         ),
     [files, folders],
   );
@@ -121,7 +128,9 @@ export default function FileExplorer({
     creationType,
     openFile,
     setMovingTarget,
-    movingTarget
+    movingTarget,
+    subFolders,
+    setSubFolders
   });
 
   useEffect(() => {

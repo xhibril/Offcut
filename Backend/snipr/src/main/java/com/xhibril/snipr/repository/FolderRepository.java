@@ -65,4 +65,9 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
     Optional<Folder> findByUserIdAndParentIsNullAndNameAndIsDeletedFalse(Long userId, String name);
 
     Optional<Folder> findByUserIdAndParentIdAndNameAndIsDeletedFalse(Long userId, Long parentId, String name);
+
+    List<Folder> findByUserIdAndParentIdAndIsDeletedFalse(Long userId, Long parentId);
+
+
+    Folder[] findByUserIdAndParentIdAndIsDeletedTrue(Long userId, Long id);
 }

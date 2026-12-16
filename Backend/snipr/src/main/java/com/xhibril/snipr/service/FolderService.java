@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -54,19 +55,21 @@ public class FolderService {
             folder.setName(request.getName());
 
 
-            if(request.getParentId() != null){
+            if (request.getParentId() != null) {
                 Optional<Folder> folderOpt = folderRepo.findById(request.getParentId());
                 folderOpt.ifPresent(folder::setParent);
-
             }
 
-
-            Folder folderSaved = folderRepo.save(folder);
+            Folder savedFolder = folderRepo.save(folder);
 
             FolderResponse folderResponse = new FolderResponse();
-            folderResponse.setName(folderSaved.getName());
-            folderResponse.setId(folderSaved.getId());
+            folderResponse.setName(savedFolder.getName());
+            folderResponse.setId(savedFolder.getId());
             folderResponse.setMessage("Folder successfully created");
+
+            if(savedFolder.getParent() != null){
+                folderResponse.setParentId(savedFolder.getParent().getId());
+            }
 
             return ResponseEntity.ok().body(folderResponse);
         } else {
@@ -84,14 +87,22 @@ public class FolderService {
             return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
         }
 
-        Folder folder = folderOpt.get();
-
-        folder.setIsDeleted(true);
-        folder.setDeletedAt(LocalDateTime.now());
-        folderRepo.save(folder);
-        snippetRepo.updateDeletedByUserIdAndParentId(userId, folderId, true, LocalDateTime.now());
-
+        trashFolder(userId, folderOpt.get(), LocalDateTime.now());
         return ResponseEntity.ok().body(new ApiResponse("Folder moved to trash"));
+    }
+
+
+
+    private void trashFolder(Long userId, Folder folder, LocalDateTime now){
+        folder.setIsDeleted(true);
+        folder.setDeletedAt(now);
+        folderRepo.save(folder);
+        snippetRepo.updateDeletedByUserIdAndParentId(userId, folder.getId(), true, now);
+
+        // delete sub folders w its files
+        for(Folder sub : folderRepo.findByUserIdAndParentIdAndIsDeletedFalse(userId, folder.getId())){
+            trashFolder(userId, sub, now);
+        }
     }
 
 
@@ -109,11 +120,16 @@ public class FolderService {
             return ResponseEntity.badRequest().body(new ApiResponse("Folder is not in trash"));
         }
 
-        snippetRepo.deleteByUserIdAndParentId(userId, folderId);
         folderRepo.delete(folder);
 
         return ResponseEntity.ok().body(new ApiResponse("Folder permanently deleted"));
     }
+
+
+
+
+
+
 
     public List<FolderResponse> getFolders(Long userId, ItemView view) {
         List<Folder> folders;
@@ -165,7 +181,7 @@ public class FolderService {
             Folder folder = folderOpt.get();
             User user = folder.getUser();
 
-            if (user.getId() == userId) {
+            if (Objects.equals(user.getId(), userId)) {
                 Boolean pinStatus = !Boolean.TRUE.equals(folder.getIsPinned());
                 folderRepo.updatePinStatus(pinStatus, folderId);
                 return ResponseEntity.ok().body(new ApiResponse("Snippet successfully updated"));
@@ -178,35 +194,51 @@ public class FolderService {
     @Transactional
     public ResponseEntity<ApiResponse> recoverFolder(Long userId, Long folderId) {
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
-        List<Snippet> snippets =
-                snippetRepo.findByUserIdAndParentId(userId, folderId);
-
         if (folderOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
+            return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
         }
         Folder folder = folderOpt.get();
-
         String name = folder.getName();
-
         Long parentId = null;
 
         if(folder.getParent() != null){
             parentId = folder.getParent().getId();
         }
-        if(!commonService.isFolderNameValid(userId,  parentId,   name)){
+
+        if(!commonService.isFolderNameValid(userId,  parentId, name)){
             return ResponseEntity.badRequest().body(new ApiResponse("This folder already exists"));
         }
 
+        restoreFolder(userId, folder);
+
+        return ResponseEntity.ok().body(new ApiResponse("Folder successfully recovered"));
+    }
+
+
+
+
+    private void restoreFolder(Long userId, Folder folder){
         folder.setDeletedAt(null);
         folder.setIsDeleted(false);
         folderRepo.save(folder);
 
-        if (!snippets.isEmpty()) {
-            snippetRepo.updateDeletedByUserIdAndParentId(userId, folderId, false, null);
+        Boolean doesContainSnippets = snippetRepo.existsByUserIdAndParentIdAndIsDeletedTrue(userId, folder.getId());
+        if (doesContainSnippets) {
+            snippetRepo.updateDeletedByUserIdAndParentId(userId, folder.getId(), false, null);
         }
 
-        return ResponseEntity.ok().body(new ApiResponse("Folder successfully recovered"));
+
+        for(Folder sub : folderRepo.findByUserIdAndParentIdAndIsDeletedTrue(userId, folder.getId())){
+            restoreFolder(userId, sub);
+        }
+
     }
+
+
+
+
+
+
 
     public ResponseEntity<ApiResponse> renameFolder(Long userId, Long folderId, FolderRequest request) {
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
@@ -291,10 +323,11 @@ public class FolderService {
 
     @Transactional
     public ResponseEntity<ApiResponse> moveFolder(Long userId, Long folderId, FolderRequest.Move request){
-        System.out.println("HELOOOOOOOOOOOOOOOOOOOOO");
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
-        if (folderOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body(new ApiResponse("folderOpt is empty"));
+
+
+        if (folderOpt.isEmpty() || Objects.equals(folderId, request.parentId())) { // prevent folder from being dropped in itself
+            return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
         }
 
         Folder folder = folderOpt.get();
@@ -314,10 +347,10 @@ public class FolderService {
         Optional<Folder> parentOpt = folderRepo.findByUserIdAndId(userId, request.parentId());
 
         if(parentOpt.isEmpty()){
-            return ResponseEntity.badRequest().body(new ApiResponse("parent Opt is empty"));
+            return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
         }
 
-        snippetRepo.moveSnippet(parentOpt.get(), folderId);
+        folderRepo.moveFolder(parentOpt.get(), folderId);
 
         return ResponseEntity.ok().body(new ApiResponse("Folder successfully moved"));
     }

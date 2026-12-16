@@ -1,6 +1,8 @@
 package com.xhibril.snipr.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ public class Snippet {
 
     @ManyToOne
     @JoinColumn(name = "parent_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Folder parent;
 
     private String name;
@@ -42,6 +45,7 @@ public class Snippet {
 
 
     @ElementCollection
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<String> tags = new ArrayList<>();
 
     public Long getId() {
