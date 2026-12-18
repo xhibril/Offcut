@@ -29,52 +29,76 @@ public class FolderService {
     private final FolderRepository folderRepo;
     private final SnippetRepository snippetRepo;
     private final CommonService commonService;
+    private final SnippetService snippetService;
 
     public FolderService(UserRepository userRepo,
                          FolderRepository folderRepo,
-                         SnippetRepository snippetRepo, CommonService commonService){
+                         SnippetRepository snippetRepo, CommonService commonService, SnippetService snippetService) {
         this.userRepo = userRepo;
         this.folderRepo = folderRepo;
         this.snippetRepo = snippetRepo;
         this.commonService = commonService;
+        this.snippetService = snippetService;
+    }
+
+
+    // same check as frontend
+    private boolean canPutInside(Folder parent, Long movingId) {
+        int depth = 0;
+        for (Folder f = parent; f != null; f = f.getParent()) {
+
+            if (f.getId().equals(movingId) || ++depth >= 5) {
+                return false;
+            }
+        }
+        return true;
     }
 
 
     public ResponseEntity<FolderResponse> addFolder(Long userId, FolderRequest request) {
         Optional<User> userOpt = userRepo.findById(userId);
 
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(new FolderResponse("Something went wrong, please try again"));
+        }
+
         if (!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())) {
             return ResponseEntity.badRequest().body(new FolderResponse("Folder already exists"));
         }
 
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
 
-            Folder folder = new Folder();
-            folder.setUser(user);
-            folder.setName(request.getName());
+        User user = userOpt.get();
 
+        Folder folder = new Folder();
+        folder.setUser(user);
+        folder.setName(request.getName());
 
-            if (request.getParentId() != null) {
-                Optional<Folder> folderOpt = folderRepo.findById(request.getParentId());
-                folderOpt.ifPresent(folder::setParent);
+        Optional<Folder> parentOpt;
+
+        if (request.getParentId() != null) {
+            parentOpt = folderRepo.findById(request.getParentId());
+
+            if (parentOpt.isPresent()) {
+                if (!canPutInside(parentOpt.get(), null)) {
+                    return ResponseEntity.badRequest().body(new FolderResponse("Folders can only go 5 levels deep"));
+                }
+                parentOpt.ifPresent(folder::setParent);
             }
-
-            Folder savedFolder = folderRepo.save(folder);
-
-            FolderResponse folderResponse = new FolderResponse();
-            folderResponse.setName(savedFolder.getName());
-            folderResponse.setId(savedFolder.getId());
-            folderResponse.setMessage("Folder successfully created");
-
-            if(savedFolder.getParent() != null){
-                folderResponse.setParentId(savedFolder.getParent().getId());
-            }
-
-            return ResponseEntity.ok().body(folderResponse);
-        } else {
-            return ResponseEntity.badRequest().body(new FolderResponse("Invalid request"));
         }
+
+        Folder savedFolder = folderRepo.save(folder);
+
+        FolderResponse folderResponse = new FolderResponse();
+        folderResponse.setName(savedFolder.getName());
+        folderResponse.setId(savedFolder.getId());
+        folderResponse.setMessage("Folder successfully created");
+
+        if (savedFolder.getParent() != null) {
+            folderResponse.setParentId(savedFolder.getParent().getId());
+        }
+
+        return ResponseEntity.ok().body(folderResponse);
     }
 
 
@@ -261,61 +285,64 @@ public class FolderService {
     public ResponseEntity<FolderCopyResponse> copyFolder(Long userId, Long folderId,
                                                          FolderRequest request) {
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
+        Optional<User> userOpt = userRepo.findById(userId);
 
         if (folderOpt.isEmpty()) {
-            return ResponseEntity.badRequest().body(new FolderCopyResponse("Invalid request"));
+            return ResponseEntity.badRequest().body(new FolderCopyResponse("Could not copy folder, please try again"));
         }
 
-        if(!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())){
+        if (!commonService.isFolderNameValid(userId, request.getParentId(), request.getName())) {
             return ResponseEntity.badRequest().body(new FolderCopyResponse("This folder already exists"));
         }
 
-        Folder originalFolder = folderOpt.get();
 
-        Folder copiedFolder = new Folder();
-        copiedFolder.setName(request.getName());
-        copiedFolder.setUser(originalFolder.getUser());
-        copiedFolder.setIsPinned(originalFolder.getIsPinned());
-
-        Folder savedFolder = folderRepo.save(copiedFolder);
+        List<SnippetResponse> newSnippets = new ArrayList<>();
+        List<FolderResponse> newFolders = new ArrayList<>();
+        Folder parent = folderRepo.findFolderByUserIdAndId(userId, request.getParentId());
+        FolderCopyResponse folderCopyResponse = copyFolderTree(userId, folderOpt.get(), request.getName(), parent, newSnippets, newFolders);
 
 
-        List<Snippet> originalSnippets =
-                snippetRepo.findByUserIdAndParentId(userId, folderId);
+        return ResponseEntity.ok().body(folderCopyResponse);
+    }
 
-        List<Snippet> newSnippets = new ArrayList<>();
-        List<SnippetResponse> snippetResponses = new ArrayList<>();
 
-        for (Snippet original : originalSnippets) {
-            Snippet copy = new Snippet();
 
-            copy.setUser(original.getUser());
-            copy.setParent(savedFolder);
-            copy.setName(original.getName());
-            copy.setTitle(original.getTitle());
-            copy.setBody(original.getBody());
-            copy.setTags(new ArrayList<>(original.getTags()));
 
-            copy.setIsPinned(original.getIsPinned());
-            newSnippets.add(copy);
+    private FolderCopyResponse copyFolderTree(Long userId, Folder folder, String name, Folder parent, List<SnippetResponse> newSnippets,
+                                                                                           List<FolderResponse> newFolders){
+        // save folder n add to new folders list
+        Folder copyFolder = new Folder();
+        copyFolder.setName(name);
+        copyFolder.setUser(folder.getUser());
+        copyFolder.setIsPinned(folder.getIsPinned());
+        copyFolder.setUser(folder.getUser());
+        copyFolder.setParent(parent);
 
-            SnippetResponse response = new SnippetResponse();
+        Folder savedFolder = folderRepo.save(copyFolder);
+        newFolders.add(toFolderResponse(savedFolder));
 
-            response.setId(original.getId());
-            response.setFolderId(savedFolder.getId());
-            response.setName(original.getName());
-            response.setTitle(original.getTitle());
-            response.setBody(original.getTitle());
-            response.setTags(original.getTags());
+        //  copy files for that folder n add to new snippets
+        for(Snippet cs : snippetRepo.findByUserIdAndParentIdAndIsDeletedFalse(userId, folder.getId())){
+            Snippet copySnippet = new Snippet();
 
-            response.setIsPinned(original.getIsPinned());
-            snippetResponses.add(response);
+            copySnippet.setUser(cs.getUser());
+            copySnippet.setParent(savedFolder);
+            copySnippet.setName(cs.getName());
+            copySnippet.setTitle(cs.getTitle());
+            copySnippet.setBody(cs.getBody());
+            copySnippet.setTags(new ArrayList<>(cs.getTags()));
+            copySnippet.setIsPinned(cs.getIsPinned());
+
+           Snippet savedSnippet =  snippetRepo.save(copySnippet);
+            newSnippets.add(snippetService.toSnippetResponse(savedSnippet));
         }
-        snippetRepo.saveAll(newSnippets);
 
-        FolderCopyResponse folderCopyResponse = new FolderCopyResponse(savedFolder, snippetResponses);
+        // recall func n replace parent id with the id of the folder saved above
+        for (Folder sub : folderRepo.findByUserIdAndParentIdAndIsDeletedFalse(userId, folder.getId())){
+            copyFolderTree(userId, sub, sub.getName(), savedFolder, newSnippets, newFolders);
+        }
 
-        return ResponseEntity.ok(folderCopyResponse);
+        return new FolderCopyResponse(newFolders, newSnippets);
     }
 
 
@@ -326,8 +353,27 @@ public class FolderService {
         Optional<Folder> folderOpt = folderRepo.findByUserIdAndId(userId, folderId);
 
 
+
+
         if (folderOpt.isEmpty() || Objects.equals(folderId, request.parentId())) { // prevent folder from being dropped in itself
             return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
+        }
+
+
+        Folder parent = null;
+
+        if(request.parentId() != null){
+            Optional<Folder> parentOpt = folderRepo.findByUserIdAndId(userId, request.parentId());
+
+            if(parentOpt.isEmpty()){
+                return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
+            }
+
+            parent = parentOpt.get();
+
+            if(!canPutInside(parent, folderId)){
+                return ResponseEntity.badRequest().body(new ApiResponse("Cannot move this folder to the selected location"));
+            }
         }
 
         Folder folder = folderOpt.get();
@@ -338,7 +384,7 @@ public class FolderService {
         }
 
         // move to root
-        if(request.parentId() == null){
+        if(parent == null){
             folderRepo.moveFolder(null, folderId);
             return ResponseEntity.ok().body(new ApiResponse("Folder successfully moved"));
         }

@@ -282,10 +282,7 @@ export default function FileExplorer({
 
      if(!movingTarget) return;
 
-           moveItem({...item, parentId: null}, 
-          item?.parentId, null)
-
-
+     moveItem(item, item?.parentId, null)
             }}
           >
             {page.showFolders &&

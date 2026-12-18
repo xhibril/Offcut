@@ -16,6 +16,7 @@ export default function Dashboard({ notify, auth, setAuth, theme, setTheme }) {
   const [openFileId, setOpenFileId] = useState(false);
   const [creationType, setCreationType] = useState(null);
   const nav = useNavigate();
+  
   const openFile = files.find((file) => file.id === openFileId);
 
   const [activePage, setActivePage] = useState("ALL");

@@ -183,24 +183,52 @@ export default function useFileExplorerActions({
     );
   }
 
-  async function moveItem(item, previousFolderId, currentFolderId) {
+  function canPutInside(item, movingId) {
+    // prevent a parent folder from being moved into its child n depth
+     // check from bottom to top
+
+    let depth = 0;
+
+    while (item != null) {
+      if (item.id === movingId) {
+        return false;
+      }
+
+      if (++depth >= 5) {
+        notify("Folders can only go 5 levels deep", "ERROR");
+        return false;
+      }
+
+      item = folders.find((folder) => folder?.id === item?.parentId);
+    }
+
+    return true;
+  }
+
+  async function moveItem(item, previousParentId, newParentId) {
     const isFolder = movingTarget === "FOLDER";
 
-    // moved around in same space
-    if (previousFolderId === currentFolderId) return;
+    // moved around in same space, or folder dropped in itself
+    if (previousParentId === newParentId || newParentId === item.id) return;
 
-    let parentId = item?.parentId;
+    if (isFolder) {
+      const parent = folders.find((folder) => folder.id === newParentId);
+
+      if (!canPutInside(parent, item.id)) {
+        return;
+      }
+    }
 
     // get files in same space
     let itemsInSameSpace;
 
     if (!isFolder) {
       itemsInSameSpace = files.filter(
-        (file) => (file?.parentId ?? null) === parentId,
+        (file) => (file?.parentId ?? null) === newParentId,
       );
     } else {
       itemsInSameSpace = folders.filter(
-        (folder) => (folder?.parentId ?? null) === parentId,
+        (folder) => (folder?.parentId ?? null) === newParentId,
       );
     }
 
@@ -225,14 +253,14 @@ export default function useFileExplorerActions({
       setFolders((prev) =>
         prev.map((folder) =>
           folder?.id === item?.id
-            ? { ...folder, parentId: item.parentId }
+            ? { ...folder, parentId: newParentId }
             : folder,
         ),
       );
     } else {
       setFiles((prev) =>
         prev.map((file) =>
-          file.id === item.id ? { ...file, parentId: item.parentId } : file,
+          file.id === item.id ? { ...file, parentId: newParentId } : file,
         ),
       );
     }
@@ -242,7 +270,7 @@ export default function useFileExplorerActions({
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ parentId: parentId }),
+        body: JSON.stringify({ parentId: newParentId }),
       },
       notify,
       nav,
@@ -391,7 +419,7 @@ export default function useFileExplorerActions({
     }
   }
 
-  async function pasteItem(item, type, parentId) {
+  async function pasteItem(item, type, parentId, space) {
     const { isFolder, basePath } = getItemConfig(type);
 
     const path = `${basePath}/${item.id}/copy`;
@@ -404,13 +432,17 @@ export default function useFileExplorerActions({
         (file) => (file?.parentId ?? null) === parentId,
       );
     } else {
-      itemsInSameSpace = [...folders];
+      itemsInSameSpace = folders.filter(
+        (folder) => (folder?.parentId ?? null) === parentId,
+      );
     }
 
-    const placeholderId = crypto.randomUUID();
-
     let counter = 2;
-    let itemName = `${item.name} - Copy`;
+    let itemName = item.name;
+
+    if (space === "PANEL") {
+      itemName = `${item.name} - Copy`;
+    }
 
     while (itemsInSameSpace.some((existing) => existing.name === itemName)) {
       itemName = `${item.name} - Copy (${counter})`;
@@ -420,13 +452,16 @@ export default function useFileExplorerActions({
     const previousFolders = folders;
     const previousFiles = files;
 
+    // store placeholder id alongside real folder id
+
+    const placeholderId = crypto.randomUUID();
+    const newIds = { [item.id]: placeholderId };
+
     // opt update
     if (isFolder) {
       let subFolders = [];
       findSubFolders(item, subFolders);
 
-      // store placeholder id alongside real folder id
-      const newIds = { [item.id]: placeholderId };
       const optimisticFolders = [
         { id: placeholderId, name: itemName, parentId: parentId ?? null },
       ];
@@ -442,14 +477,10 @@ export default function useFileExplorerActions({
         });
       });
 
-      // copy files
-
       const optimisticFiles = [];
 
       [item, ...subFolders].forEach((sub) => {
-        const filteredFiles = files.filter(
-          (file) => file.parentId === sub.id,
-        );
+        const filteredFiles = files.filter((file) => file.parentId === sub.id);
 
         filteredFiles.map((file) =>
           optimisticFiles.push({
@@ -460,11 +491,9 @@ export default function useFileExplorerActions({
         );
       });
 
-
       setFiles((prev) => [...prev, ...optimisticFiles]);
       setFolders((prev) => [...prev, ...optimisticFolders]);
     } else {
-      
       const optimisticFile = {
         parentId: parentId,
         name: itemName,
@@ -473,8 +502,6 @@ export default function useFileExplorerActions({
 
       setFiles((prev) => [...prev, optimisticFile]);
     }
-
-    return;
 
     const res = await apiFetch(
       path,
@@ -502,21 +529,18 @@ export default function useFileExplorerActions({
       return;
     }
 
-    // replace files
+    // replace folders n files
     if (isFolder) {
+      // filter out folders n files w a placeholder id
       setFolders((prev) =>
-        prev.map((folder) =>
-          folder.id === placeholderId ? data.folder : folder,
-        ),
+        prev.filter((folder) => !Object.values(newIds).includes(folder.id)),
+      );
+      setFiles((prev) =>
+        prev.filter((file) => !Object.values(newIds).includes(file.parentId)),
       );
 
-      setFiles((prev) => [
-        ...prev.filter((file) => file.parentId !== placeholderId),
-        ...data.snippets.map((snippet) => ({
-          ...snippet,
-          parentId: data.folder.id,
-        })),
-      ]);
+      setFolders((prev) => [...prev, ...data.folders]);
+      setFiles((prev) => [...prev, ...data.snippets]);
     } else {
       setFiles((prev) =>
         prev.map((file) => (file.id === placeholderId ? data : file)),
@@ -535,9 +559,17 @@ export default function useFileExplorerActions({
       return;
     }
 
-    let filesInSameSpace;
-
     const parentId = selectedItem?.data?.id ?? null;
+
+    if (isFolder) {
+      const parent = folders.find((folder) => folder.id === parentId);
+
+      if (!canPutInside(parent, null)) {
+        return;
+      }
+    }
+
+    let filesInSameSpace;
 
     // get folders in same space
     if (isFolder) {

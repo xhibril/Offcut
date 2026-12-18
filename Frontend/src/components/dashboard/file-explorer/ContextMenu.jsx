@@ -63,8 +63,10 @@ export default function ContextMenu({
   };
 
   const handlePaste = () => {
-    if (copy?.type === "FOLDER") pasteItem(copy.data, "FOLDER");
-    if (copy?.type === "FILE" && type === "PANEL") pasteItem(copy.data, "FILE");
+    if (copy?.type === "FOLDER" && type === "PANEL") pasteItem(copy.data, "FOLDER", null, "PANEL");
+    if(copy?.type === "FOLDER" && type === "FOLDER") pasteItem(copy.data, "FOLDER", file?.id, "FOLDER");
+
+    if (copy?.type === "FILE" && type === "PANEL") pasteItem(copy.data, "FILE", null, "PANEL");
     if (copy?.type === "FILE" && type === "FOLDER") pasteItem(copy.data, "FILE", file?.id);
   };
 

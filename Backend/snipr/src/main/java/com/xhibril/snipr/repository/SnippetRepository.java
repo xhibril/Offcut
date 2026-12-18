@@ -91,4 +91,6 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
     Optional<Snippet> findByUserIdAndParentIdAndNameAndIsDeletedFalse(Long userId, Long folderId, String name);
 
     Boolean existsByUserIdAndParentIdAndIsDeletedTrue(Long userId, Long id);
+
+    Snippet[] findByUserIdAndParentIdAndIsDeletedFalse(Long userId, Long id);
 }

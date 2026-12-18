@@ -78,7 +78,7 @@ export default function FolderItem({
 
        if(!movingTarget) return;
 
-        moveItem({...item, parentId: folder.id}, item?.parentId, folder.id)
+            moveItem(item, item?.parentId, folder.id)
 
       }}
     >

@@ -7,13 +7,13 @@ import java.util.List;
 
 public class FolderCopyResponse {
 
-    private Folder folder;
+    private List<FolderResponse> folders;
     private List<SnippetResponse> snippets;
     private String message;
 
 
-    public FolderCopyResponse(Folder folder, List<SnippetResponse> snippets) {
-        this.folder = folder;
+    public FolderCopyResponse(List<FolderResponse> folders, List<SnippetResponse> snippets) {
+        this.folders = folders;
         this.snippets = snippets;
     }
 
@@ -22,8 +22,8 @@ public class FolderCopyResponse {
         this.message = message;
     }
 
-    public Folder getFolder() {
-        return folder;
+    public List<FolderResponse> getFolders() {
+        return folders;
     }
 
     public List<SnippetResponse> getSnippets() {
