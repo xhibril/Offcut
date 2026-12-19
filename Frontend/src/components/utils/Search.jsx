@@ -23,14 +23,11 @@ function finalizedFiles(files, query) {
 
   const searchResults = files.map((file) => {
     const isIncluded = file?.name.toLowerCase().includes(query.toLowerCase());
-    const score = query.length;
-
-    return {file, isIncluded, score}
+    return {file, isIncluded}
   })
 
 
 return searchResults
   .filter((item) => item.isIncluded === true)
-  .sort((a, b) => b.score - a.score)
   .map((item) => item.file);
 }

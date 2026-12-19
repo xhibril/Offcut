@@ -84,6 +84,6 @@ public class AccountController {
     @PostMapping("/account/data")
     public ResponseEntity<ApiResponse> exportData(HttpServletRequest req, @RequestBody ExportDataRequest request) throws IOException {
         Long userId = authService.getAuthenticatedId(req);
-        return accountService.exportData(userId, request);
+        return accountService.exportUserData(userId, request);
     }
 }

@@ -3,7 +3,7 @@ export const PAGE_CONFIG = {
     showFolders: true,
     showSearch: true,
     showExplorerToolBar: true,
-    itemActions: ["pin", "contextMenu", "move", "delete", "openFolders", "create", "share", "rename", "share", "copy", "paste"],
+    itemActions: ["pin", "contextMenu", "move", "delete", "openFolders", "create", "share", "rename", "copy", "paste"],
     deleteMode: "trash",
   },
 
@@ -11,7 +11,7 @@ export const PAGE_CONFIG = {
     showFolders: true,
     showSearch: true,
     showExplorerToolBar: true,
-    itemActions: ["pin", "contextMenu", "move", "delete", "openFolders" ,"share", "rename", "share", "copy", "paste"],
+    itemActions: ["pin", "contextMenu", "move", "delete", "openFolders" ,"share", "rename"],
     deleteMode: "trash",
   },
 

@@ -296,27 +296,40 @@ public class AccountService {
     }
 
 
-    public ResponseEntity<ApiResponse> exportData(Long userId, ExportDataRequest request) throws IOException {
+
+    // export folder w all its subfolders n files
+    private ExportData.ExportedFolder exportFolder(Long userId, Folder folder, Map<Long, List<ExportData.ExportedFile>> folderFilesMap){
+        List<ExportData.ExportedFolder> subFolders = new ArrayList<>();
+
+        for(Folder sub : folderRepo.findByUserIdAndParentIdAndIsDeletedFalse(userId, folder.getId())){
+            subFolders.add(exportFolder(userId, sub, folderFilesMap));
+        }
+
+        return new ExportData.ExportedFolder(
+                folder.getName(), folder.getIsPinned(),
+                folderFilesMap.get(folder.getId()), subFolders);
+    }
+
+
+    public ResponseEntity<ApiResponse> exportUserData(Long userId, ExportDataRequest request) throws IOException {
         Optional<User> userOpt = userRepo.findById(userId);
 
+        if(userOpt.isEmpty()){
+            return ResponseEntity.badRequest().body(new ApiResponse("Something went wrong, please try again"));
+        }
 
-        if (userOpt.isPresent()) {
             User user = userOpt.get();
 
             if (!user.getPassword().equals(request.getPassword())) {
                 return ResponseEntity.badRequest().body(new ApiResponse("Incorrect password"));
             }
 
-
             List<Folder> folders = folderRepo.findByUserIdAndIsDeletedFalse(userId);
             List<Snippet> snippets = snippetRepo.findByUserIdAndIsDeletedFalse(userId);
 
-
-            Map<Long, List<ExportData.ExportedFile>> byFolder = new HashMap<>();
+            Map<Long, List<ExportData.ExportedFile>> folderFilesMap  = new HashMap<>();
             List<ExportData.ExportedFile> exportedRootFiles = new ArrayList<>();
-            List<ExportData.ExportedFolder> exportedFolders = new ArrayList<>();
 
-            ExportData.ExportedAccount exportedAccount = new ExportData.ExportedAccount(user.getUsername(), user.getEmail());
 
             for (Snippet snippet : snippets) {
                 ExportData.ExportedFile es = new ExportData.ExportedFile(
@@ -326,20 +339,18 @@ public class AccountService {
                     exportedRootFiles.add(es);
                 } else {
                     // if folder id exists as a key add exported file, otherwise create new array
-                    byFolder.computeIfAbsent(snippet.getParent().getId(), key -> new ArrayList<>()).add(es);
+                    folderFilesMap.computeIfAbsent(snippet.getParent().getId(), key -> new ArrayList<>()).add(es);
                 }
-
-
-                exportedFolders = folders.stream()
-                        .map(folder -> new ExportData.ExportedFolder(
-                                folder.getName(),
-                                folder.getIsPinned(),
-                                byFolder.getOrDefault(folder.getId(), new ArrayList<>()))) // get files belonging to that folder, if not found make an empty list
-                        .toList();
-
-
-
             }
+
+
+            List<ExportData.ExportedFolder> exportedFolders = folders.stream()
+                    .map(folder -> exportFolder(userId, folder, folderFilesMap))
+                    .toList();
+
+
+
+            ExportData.ExportedAccount exportedAccount = new ExportData.ExportedAccount(user.getUsername(), user.getEmail());
 
             ExportData.ExportedData exportedData = new ExportData.ExportedData(
                     exportedAccount, exportedFolders, exportedRootFiles
@@ -388,10 +399,6 @@ public class AccountService {
 
                 emailService.sendEmail(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(body));
 
-                return ResponseEntity.ok().body(new ApiResponse("Your data export will be sent to your email shortly."));
-
-            }
-
-        return ResponseEntity.badRequest().body(new ApiResponse("Invalid request"));
+                return ResponseEntity.ok().body(new ApiResponse("Your data export will be sent to your email shortly"));
     }
 }
