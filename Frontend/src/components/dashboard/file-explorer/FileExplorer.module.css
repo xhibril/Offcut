@@ -132,26 +132,28 @@
 }
 
 
+
 .folderChild, .folderFiles {
-  padding-left:.5rem;
+  padding-left:.5rem
 }
 
 
 
 
-
-
-
-
-
-.selectedItem {
-  background-color: var(--color-selected-item);
+.folderChild,
+.folderFiles {
+  padding-left: 0.75rem;
 }
 
+.selectedItem,
 .folderHeader:hover,
 .fileHeader:hover {
   background-color: var(--color-selected-item);
+
+  /* create shadow of box to fill hover effect*/
+  box-shadow: -6rem 0 0 var(--color-selected-item);
 }
+
 
 .fileName,
 .folderName {

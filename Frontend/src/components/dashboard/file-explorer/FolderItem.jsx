@@ -55,31 +55,24 @@ export default function FolderItem({
     <div
       id={`FOLDER-${folder.id}`}
       className={styles.folderItem}
-         draggable
+      draggable
       onDragStart={(e) => {
-          e.stopPropagation();
-            setMovingTarget("FOLDER");
-          
+        e.stopPropagation();
+        setMovingTarget("FOLDER");
+
         e.dataTransfer.setData("item", JSON.stringify(folder));
       }}
-      onDragOver={(e) => {e.preventDefault()
-    
-
-      
-      }
-        
-      }
+      onDragOver={(e) => {
+        e.preventDefault();
+      }}
       onDrop={(e) => {
         e.stopPropagation();
-      
 
         const item = JSON.parse(e.dataTransfer.getData("item"));
 
+        if (!movingTarget) return;
 
-       if(!movingTarget) return;
-
-            moveItem(item, item?.parentId, folder.id)
-
+        moveItem(item, item?.parentId, folder.id);
       }}
     >
       <div
@@ -100,11 +93,7 @@ export default function FolderItem({
         <div className={styles.folderHeaderTop}>
           <RiFolderFill className={styles.folderIcon} />
 
-          {folder.isPinned && (
-            <RiPushpinFill
-              className={styles.pinIcon}
-            />
-          )}
+          {folder.isPinned && <RiPushpinFill className={styles.pinIcon} />}
 
           {editingTarget && editingTarget.id === folder.id ? (
             <form
@@ -162,62 +151,65 @@ export default function FolderItem({
 
       {page.itemActions.includes("openFolders") && isOpen && (
         <>
-          <div className={styles.folderChild}>
-            {folderChildren.map((folder) => (
-              <FolderItem
-                key={folder.id}
-                folder={folder}
-                folders={folders}
-                files={files}
-                index={index}
-                isOpen={openFolders.includes(folder?.id)}
-                openFolders={openFolders}
-                setOpenFolders={setOpenFolders}
-                selectedItem={selectedItem}
-                setSelectedItem={setSelectedItem}
-                selectItem={selectItem}
-                updateItemPinStatus={updateItemPinStatus}
-                moveItem={moveItem}
-                handleContextMenu={handleContextMenu}
-                editingTarget={editingTarget}
-                setEditingTarget={setEditingTarget}
-                renameItem={renameItem}
-                pendingName={pendingName}
-                setPendingName={setPendingName}
-                creationType={creationType}
-                setCreationType={setCreationType}
-                inputRef={inputRef}
-                createItem={createItem}
-                setMovingTarget={setMovingTarget}
-                movingTarget={movingTarget}
-                page={page}
-                contextMenu={contextMenu}
-                setContextMenu={setContextMenu}
-              />
-            ))}
-          </div>
-
-          <div className={styles.folderFiles}>
-            {folderFiles.map((file) => (
-              <FileItem
-                key={file.id}
-                file={file}
-                selectedItem={selectedItem}
-                selectItem={selectItem}
-                updateItemPinStatus={updateItemPinStatus}
-                handleContextMenu={handleContextMenu}
-                page={page}
-                renameItem={renameItem}
-                pendingName={pendingName}
-                setPendingName={setPendingName}
-                editingTarget={editingTarget}
-                movingTarget = {movingTarget}
-                setMovingTarget={setMovingTarget}
-                setEditingTarget={setEditingTarget}
-                contextMenu={contextMenu}
-              />
-            ))}
-          </div>
+ 
+            <div className={styles.folderChild}>
+              {folderChildren.map((folder) => (
+                <FolderItem
+                  key={folder.id}
+                  folder={folder}
+                  folders={folders}
+                  files={files}
+                  index={index}
+                  isOpen={openFolders.includes(folder?.id)}
+                  openFolders={openFolders}
+                  setOpenFolders={setOpenFolders}
+                  selectedItem={selectedItem}
+                  setSelectedItem={setSelectedItem}
+                  selectItem={selectItem}
+                  updateItemPinStatus={updateItemPinStatus}
+                  moveItem={moveItem}
+                  handleContextMenu={handleContextMenu}
+                  editingTarget={editingTarget}
+                  setEditingTarget={setEditingTarget}
+                  renameItem={renameItem}
+                  pendingName={pendingName}
+                  setPendingName={setPendingName}
+                  creationType={creationType}
+                  setCreationType={setCreationType}
+                  inputRef={inputRef}
+                  createItem={createItem}
+                  setMovingTarget={setMovingTarget}
+                  movingTarget={movingTarget}
+                  page={page}
+                  contextMenu={contextMenu}
+                  setContextMenu={setContextMenu}
+                />
+              ))}
+            </div>
+      
+     
+            <div className={styles.folderFiles}>
+              {folderFiles.map((file) => (
+                <FileItem
+                  key={file.id}
+                  file={file}
+                  selectedItem={selectedItem}
+                  selectItem={selectItem}
+                  updateItemPinStatus={updateItemPinStatus}
+                  handleContextMenu={handleContextMenu}
+                  page={page}
+                  renameItem={renameItem}
+                  pendingName={pendingName}
+                  setPendingName={setPendingName}
+                  editingTarget={editingTarget}
+                  movingTarget={movingTarget}
+                  setMovingTarget={setMovingTarget}
+                  setEditingTarget={setEditingTarget}
+                  contextMenu={contextMenu}
+                />
+              ))}
+            </div>
+      
         </>
       )}
 

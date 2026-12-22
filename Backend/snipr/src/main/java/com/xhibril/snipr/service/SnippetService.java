@@ -160,8 +160,6 @@ public class SnippetService {
 
         switch (view) {
             case ALL -> snippets = snippetRepo.findByUserIdAndIsDeletedFalse(userId);
-            case PINNED -> snippets = snippetRepo.findStarredSnippets(userId);
-            case SHARED -> snippets = snippetRepo.findByUserIdAndIsSharedTrueAndIsDeletedFalse(userId);
             case DELETED -> snippets = snippetRepo.findDeletedSnippets(userId, LocalDateTime.now().minusDays(30));
             default -> throw new IllegalArgumentException("Invalid view");
         }
