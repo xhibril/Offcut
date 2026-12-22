@@ -15,7 +15,8 @@ public class SnippetRequests {
             @NotBlank(message = "Enter a file name")
             @Size(max = 255, message = "File name cannot be more than 255 characters")
              String name,
-             Long parentId
+             Long parentId,
+            Boolean isPinned
     ){}
 
 

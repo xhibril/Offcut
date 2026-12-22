@@ -73,6 +73,7 @@ public class FolderService {
         Folder folder = new Folder();
         folder.setUser(user);
         folder.setName(request.getName());
+        folder.setIsPinned(request.getIsPinned());
 
         Optional<Folder> parentOpt;
 
@@ -160,7 +161,7 @@ public class FolderService {
 
         switch (view) {
             case ALL -> folders = folderRepo.findByUserIdAndIsDeletedFalse(userId);
-            case PINNED -> folders = folderRepo.findByUserIdAndIsPinnedTrueAndIsDeletedFalse(userId);
+            case PINNED -> folders = folderRepo.findPinnedFolders(userId);
             case SHARED -> folders = folderRepo.findByUserIdAndIsSharedTrueAndIsDeletedFalse(userId);
             case DELETED -> folders = folderRepo.findDeletedFolders(userId, LocalDateTime.now().minusDays(30));
             default -> throw new IllegalArgumentException("Invalid view");

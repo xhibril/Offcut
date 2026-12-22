@@ -26,6 +26,7 @@ export default function useFileExplorerActions({
     const setCollection = isFolder ? setFolders : setFiles;
     const basePath = isFolder ? "/folders" : "/snippets";
 
+
     return { isFolder, collection, setCollection, basePath };
   }
 
@@ -47,7 +48,13 @@ export default function useFileExplorerActions({
 
     const previous = collection;
 
-    // opt update
+    // remove item if user is in pinned panel and item got unpinned
+    if(status === false && page.pinNewItems){
+      setCollection((prev) => prev.filter((currentItem) => currentItem.id !== item.id))
+    } else {
+
+    
+
     setCollection((prev) =>
       prev.map((currentItem) =>
         currentItem.id === item.id
@@ -58,6 +65,7 @@ export default function useFileExplorerActions({
           : currentItem,
       ),
     );
+  }
 
     const res = await apiFetch(path, { method: "PATCH" }, notify, nav);
 
@@ -463,7 +471,7 @@ export default function useFileExplorerActions({
       findSubFolders(item, subFolders);
 
       const optimisticFolders = [
-        { id: placeholderId, name: itemName, parentId: parentId ?? null },
+        { id: placeholderId, name: itemName, parentId: parentId ?? null,  isPinned: page.pinNewItems },
       ];
 
       subFolders.forEach((sub) => {
@@ -474,6 +482,7 @@ export default function useFileExplorerActions({
           id: newIds[sub.id],
           name: sub.name,
           parentId: newIds[sub.parentId], // get placeholder id of its parent
+
         });
       });
 
@@ -487,6 +496,7 @@ export default function useFileExplorerActions({
             ...file,
             id: crypto.randomUUID(),
             parentId: newIds[sub.id],
+            
           }),
         );
       });
@@ -498,6 +508,7 @@ export default function useFileExplorerActions({
         parentId: parentId,
         name: itemName,
         id: placeholderId,
+            isPinned: page.pinNewItems
       };
 
       setFiles((prev) => [...prev, optimisticFile]);
@@ -596,7 +607,7 @@ export default function useFileExplorerActions({
 
     const previous = collection;
 
-    const newItem = { name: finalName, parentId: parentId };
+    const newItem = { name: finalName, parentId: parentId, isPinned: page.pinNewItems };
 
     setCollection((prev) => [...prev, newItem]);
 

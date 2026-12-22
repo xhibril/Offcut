@@ -40,6 +40,24 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
     List<Folder> findByUserIdAndIsSharedTrueAndIsDeletedFalse(Long userId);
 
 
+
+    @Query ("""
+
+
+
+
+
+SELECT f FROM Folder f
+LEFT JOIN f.parent p
+WHERE f.user.id = :userId
+AND (f.isPinned = true OR p.isPinned = true)
+AND (f.isDeleted = false)
+""")
+    List<Folder> findPinnedFolders(@Param("userId") Long userId);
+
+
+
+
     @Query("""
             SELECT f FROM Folder f 
             WHERE f.user.id = :userId

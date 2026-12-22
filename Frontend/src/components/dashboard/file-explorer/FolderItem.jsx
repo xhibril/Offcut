@@ -103,11 +103,6 @@ export default function FolderItem({
           {folder.isPinned && (
             <RiPushpinFill
               className={styles.pinIcon}
-              onClick={(e) => {
-                e.stopPropagation();
-
-                updateItemPinStatus(folder, "FOLDER");
-              }}
             />
           )}
 

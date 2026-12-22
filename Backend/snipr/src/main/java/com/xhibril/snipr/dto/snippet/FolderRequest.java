@@ -14,6 +14,7 @@ public class FolderRequest {
     private Long folderId;
 
 
+    Boolean isPinned;
 
     private Long parentId;
 
@@ -50,6 +51,10 @@ public class FolderRequest {
     public void setFolderId(Long folderId) {
         this.folderId = folderId;
     }
+
+
+    public Boolean getIsPinned(){ return isPinned;}
+    public void setIsPinned(Boolean isPinned){ this.isPinned = isPinned;}
 
 
     public record Move(Long parentId){}

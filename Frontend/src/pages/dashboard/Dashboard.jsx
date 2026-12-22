@@ -20,21 +20,25 @@ export default function Dashboard({ notify, auth, setAuth, theme, setTheme }) {
   const openFile = files.find((file) => file.id === openFileId);
 
   const [activePage, setActivePage] = useState("ALL");
+  const view = activePage === "DELETED" ? "DELETED" : "ALL";
 
   const endpoint = {
     ALL: "?view=ALL",
-    PINNED: "?view=PINNED",
     DELETED: "?view=DELETED",
   };
 
-  const endpointSuffix = endpoint[activePage];
-  const endpointSnippet = `/snippets${endpointSuffix}`;
-  const endpointFolders = `/folders${endpointSuffix}`;
 
+const endpointSnippet = `/snippets?view=${view}`;
+const endpointFolders = `/folders?view=${view}`;
   useEffect(() => {
+
+
+    
+
+
     fetchFolders();
     fetchFiles();
-  }, [activePage]);
+  }, [view]);
 
   async function fetchFolders() {
     const res = await apiFetch(endpointFolders, { method: "GET" }, notify, nav);

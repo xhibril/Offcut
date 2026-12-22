@@ -5,7 +5,7 @@ import SearchBar from "./SearchBar";
 import FolderItem from "./FolderItem.jsx";
 import FileItem from "./FileItem.jsx";
 import ContextMenu from "./ContextMenu.jsx";
-import { PAGE_CONFIG } from "../../../config/pageConfig.jsx";
+import { PAGE_CONFIG } from "../../../config/PageConfig.jsx";
 import NewItem from "../../ui/NewItemInput.jsx";
 import useFileExplorerActions from "./useFileExplorerActions";
 
@@ -47,30 +47,41 @@ export default function FileExplorer({
   const fileExplorerRef = useRef(null);
 
 
+function isInsidePinned(item){
+  let parent = folders.some((folder) => folder.id === item.parentId);
+
+  while(parent){    
+    if(parent.isPinned) return true;
+    const nextId = parent.parentId;
+    parent = folders.some((folder) => folder.id === nextId);
+  }
+  return false;
+}
+
+
+function isTopLevel(item){
+  if(activePage === "PINNED"){
+    // show item top lvl if pinned and not already inside pinned folder
+    return item.isPinned && !isInsidePinned(item)
+  }
+
+  // root items or whose parent doesnt exist (bin)
+  return !folders.some((folder) => folder.id === item.parentId);
+}
+
+
   // compare two folders/files at a time
   // pinned = 1 gets placed before unpinned = 0
   const sortedFolders = useMemo(
     () =>
       folders
-        .filter((folder) => 
-            folder.parentId === null || // root items
-            !folders.some((f) => f.id === folder.parentId)) // items whose parent dont exist for bin
-
-        .sort((a, b) => b.isPinned - a.isPinned),
-    [folders],
+        .filter(isTopLevel).sort((a, b) => b.isPinned - a.isPinned),
+    [folders, activePage],
   );
+  
 
-  const sortedFiles = useMemo(
-    () =>
-      [...files]
-        .sort((a, b) => b.isPinned - a.isPinned)
-        .filter(
-          (file) =>
-            file.parentId === null ||   
-            !folders.some((folder) => folder.id === file.parentId), 
-        ),
-    [files, folders],
-  );
+  const sortedFiles = useMemo(() => files.filter(isTopLevel).
+  sort((a, b) => b.isPinned - a.isPinned), [files, folders, activePage])
 
   const isSearching = searchQuery.trim() !== "" || filterTags.length > 0;
 

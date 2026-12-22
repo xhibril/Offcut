@@ -50,11 +50,7 @@ export default function FileItem({
         {file.isPinned && (
           <RiPushpinFill
                className = {styles.pinIcon}
-            onClick={(e) => {
-              e.stopPropagation();
-
-              updateItemPinStatus(file, "FILE");
-            }}
+      
           />
         )}
 

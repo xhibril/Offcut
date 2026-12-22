@@ -52,6 +52,7 @@ public class SnippetService {
             snippet.setUser(user);
             snippet.setName(request.name());
             snippet.setTitle("Untitled");
+            snippet.setIsPinned(request.isPinned());
 
             if (request.parentId() != null) {
                 Optional<Folder> parentOpt = folderRepo.findById(request.parentId());
