@@ -87,7 +87,7 @@ function App() {
     checkAuth();
     async function checkAuth() {
       try {
-        const res = await fetch("http://localhost:8080/api/auth/status", {
+        const res = await fetch("http://localhost:8080/api/me", {
           method: "POST",
           credentials: "include",
         });

@@ -10,6 +10,7 @@ import com.xhibril.snipr.model.User;
 import com.xhibril.snipr.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,6 @@ import java.util.Optional;
 @Service
 public class AuthService {
 
-    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private final UserRepository userRepo;
     private final EmailService emailService;
     private final JwtService jwtService;
@@ -102,7 +102,7 @@ public class AuthService {
     }
 
 
-    public ResponseEntity<LoginResponse> login(LoginRequest request, HttpServletResponse res){
+    public ResponseEntity<LoginResponse> login(LoginRequest request, HttpServletRequest req){
         Optional<User> userOpt = userRepo.findByEmail(request.getEmail());
 
         if(userOpt.isPresent()){
@@ -115,20 +115,11 @@ public class AuthService {
                     return ResponseEntity.status(403).body(new LoginResponse("Not verified", false));
                 }
 
-                Map<String, Object> claims = new HashMap<>();
-                claims.put("id", user.getId());
-
-                int time;
-
-                if(!request.getRememberMe()){
-                    time = TIME.TWO_HOURS.getSeconds();
-                } else {
-                    time = request.getRememberMe() ? TIME.WEEK.getSeconds() : TIME.TWO_HOURS.getSeconds();
+                HttpSession session = req.getSession();
+                session.setAttribute("userId", user.getId());
+                if (request.getRememberMe()) {
+                    session.setMaxInactiveInterval(60 * 60 * 24 * 14);
                 }
-
-                String token = jwtService.generateToken("authToken", claims, time);
-                jwtService.saveToken("authToken", token, "/", time, res);
-
 
                 LoginResponse loginResponse = new LoginResponse();
                 User userResponse = new User();
@@ -148,13 +139,14 @@ public class AuthService {
 
 
 
-    public Long getAuthenticatedId(HttpServletRequest req){
-        String token = jwtService.extractFromCookie("authToken", req);
-        return jwtService.extractFromToken(token, "id", Long.class);
+    public Long getUserId(HttpServletRequest req){
+        HttpSession session = req.getSession();
+
+        return (Long) session.getAttribute("userId");
     }
 
-    public AuthStatusResponse isAuthenticated(HttpServletRequest req){
-        Long id = getAuthenticatedId(req);
+    public AuthStatusResponse getMe(HttpServletRequest req){
+        Long id = getUserId(req);
 
         if(id == null){
             return new AuthStatusResponse(false, null);

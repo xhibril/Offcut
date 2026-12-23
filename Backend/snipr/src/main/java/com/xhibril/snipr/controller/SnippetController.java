@@ -35,7 +35,7 @@ public class SnippetController {
             @RequestBody SnippetRequests.Create request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.addSnippet(userId, request);
     }
 
@@ -45,7 +45,7 @@ public class SnippetController {
             @RequestBody SnippetRequests.Move request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.moveSnippet(userId, snippetId, request);
     }
 
@@ -54,7 +54,7 @@ public class SnippetController {
             @PathVariable Long snippetId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.updateSnippetPinStatus(userId, snippetId);
     }
 
@@ -64,7 +64,7 @@ public class SnippetController {
             @PathVariable Long snippetId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.deleteSnippet(userId, snippetId);
     }
 
@@ -73,7 +73,7 @@ public class SnippetController {
             @PathVariable Long snippetId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.permanentlyDeleteSnippet(userId, snippetId);
     }
 
@@ -83,7 +83,7 @@ public class SnippetController {
             @RequestParam(defaultValue = "ALL") ItemView view,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.getSnippets(userId, view);
     }
 
@@ -93,7 +93,7 @@ public class SnippetController {
             @RequestBody SnippetRequests.Update request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.updateSnippet(userId, request);
     }
 
@@ -102,7 +102,7 @@ public class SnippetController {
             @PathVariable Long snippetId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.recoverSnippet(userId, snippetId);
     }
 
@@ -114,7 +114,7 @@ public class SnippetController {
             @RequestBody SnippetRequests.Rename request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.renameSnippet(userId, snippetId, request);
     }
 
@@ -126,7 +126,7 @@ public class SnippetController {
             @RequestBody SnippetRequests.Copy request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return snippetService.copySnippet(
                 userId,
                 snippetId,
@@ -136,7 +136,7 @@ public class SnippetController {
 
     @DeleteMapping("/bin")
     public ResponseEntity<ApiResponse> emptyRecycleBin(HttpServletRequest req) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return commonService.emptyRecycleBin(userId);
     }
 }

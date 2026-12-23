@@ -11,7 +11,9 @@ import com.xhibril.snipr.repository.SnippetRepository;
 import com.xhibril.snipr.repository.UpdateEmailRepository;
 import com.xhibril.snipr.repository.UserRepository;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,14 +62,11 @@ public class AccountService {
     }
 
 
-    public ResponseEntity<Void> logout(HttpServletResponse res) {
-        Cookie cookie = new Cookie("authToken", null);
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        res.addCookie(cookie);
+    public ResponseEntity<Void> logout(HttpServletRequest req) {
+        HttpSession session = req.getSession();
+        session.invalidate();
         return ResponseEntity.ok().build();
+
     }
 
 
@@ -267,7 +266,7 @@ public class AccountService {
 
 
     @Transactional
-    public ResponseEntity<ApiResponse> deleteAccount(Long userId, DeleteAccountRequest request) {
+    public ResponseEntity<ApiResponse> deleteAccount(Long userId, DeleteAccountRequest request, HttpServletRequest req) {
         Optional<User> userOpt = userRepo.findById(userId);
 
 
@@ -286,6 +285,8 @@ public class AccountService {
         folderRepo.deleteAllByUser(user);
         userRepo.delete(user);
 
+        HttpSession session = req.getSession();
+        session.invalidate();
 
         String json = emailService.createBody("Your account has been deleted", email);
         emailService.sendEmail(json);

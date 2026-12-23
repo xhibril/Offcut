@@ -28,7 +28,7 @@ public class AccountController {
 
     @PatchMapping("/account/profile")
     public ResponseEntity<ApiResponse> updateUsername(HttpServletRequest req, @RequestBody UpdateUsernameRequest request){
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
 
         return accountService.updateUsername(userId, request);
 
@@ -38,7 +38,7 @@ public class AccountController {
     public ResponseEntity<ApiResponse> updatePassword(HttpServletRequest req,
                                                       @RequestBody UpdatePasswordRequest request){
 
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
 
         return accountService.updatePassword(userId, request);
     }
@@ -50,7 +50,7 @@ public class AccountController {
     public ResponseEntity<UpdateEmailResponse> updateEmailRequest(HttpServletRequest req,
                                                                   @RequestBody UpdateEmailRequest request){
 
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return accountService.updateEmailRequest(userId, request);
     }
 
@@ -58,7 +58,7 @@ public class AccountController {
     @PostMapping("/account/email/verify")
     public ResponseEntity<UpdateEmailResponse> updateEmailVerify(HttpServletRequest req,
                                                                  @RequestBody UpdateEmailRequest request){
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return accountService.updateEmailVerify(userId, request);
     }
 
@@ -66,7 +66,7 @@ public class AccountController {
     @PatchMapping("/account/email")
     public ResponseEntity<UpdateEmailResponse> updateEmailChange(HttpServletRequest req,
                                                                  @RequestBody UpdateEmailRequest request){
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return accountService.updateEmailChange(userId, request);
     }
 
@@ -75,15 +75,15 @@ public class AccountController {
     @DeleteMapping("/account")
     public ResponseEntity<ApiResponse> deleteAccount(HttpServletRequest req,
                                                      @RequestBody DeleteAccountRequest request){
-        Long userId = authService.getAuthenticatedId(req);
-        return accountService.deleteAccount(userId, request);
+        Long userId = authService.getUserId(req);
+        return accountService.deleteAccount(userId, request, req);
     }
 
 
 
     @PostMapping("/account/data")
     public ResponseEntity<ApiResponse> exportData(HttpServletRequest req, @RequestBody ExportDataRequest request) throws IOException {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return accountService.exportUserData(userId, request);
     }
 }

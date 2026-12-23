@@ -30,7 +30,7 @@ public class FolderController {
             @RequestBody FolderRequest request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.addFolder(userId, request);
     }
 
@@ -39,7 +39,7 @@ public class FolderController {
             @PathVariable Long folderId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.updateFolderPinStatus(userId, folderId);
     }
 
@@ -49,7 +49,7 @@ public class FolderController {
             @PathVariable Long folderId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.deleteFolder(userId, folderId);
     }
 
@@ -58,7 +58,7 @@ public class FolderController {
             @PathVariable Long folderId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.permanentlyDeleteFolder(userId, folderId);
     }
 
@@ -68,7 +68,7 @@ public class FolderController {
             @RequestParam(defaultValue = "ALL") ItemView view,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.getFolders(userId, view);
     }
 
@@ -77,7 +77,7 @@ public class FolderController {
             @PathVariable Long folderId,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.recoverFolder(userId, folderId);
     }
 
@@ -92,7 +92,7 @@ public class FolderController {
             HttpServletRequest req
 
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.renameFolder(userId, folderId, request);
     }
 
@@ -104,7 +104,7 @@ public class FolderController {
             @RequestBody FolderRequest request,
             HttpServletRequest req
     ) {
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.copyFolder(userId, folderId, request);
     }
 
@@ -113,7 +113,7 @@ public class FolderController {
     public ResponseEntity<ApiResponse> moveFolder(@PathVariable Long folderId,
                                                   @RequestBody FolderRequest.Move request,
                                                   HttpServletRequest req){
-        Long userId = authService.getAuthenticatedId(req);
+        Long userId = authService.getUserId(req);
         return folderService.moveFolder(userId, folderId, request);
     }
 

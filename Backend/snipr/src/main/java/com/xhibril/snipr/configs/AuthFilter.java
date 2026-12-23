@@ -6,17 +6,14 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+@Component
 public class AuthFilter extends OncePerRequestFilter {
-
-    private final AuthService authService;
-
-    public AuthFilter(AuthService authService){
-        this.authService = authService;
-    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest req,
@@ -44,19 +41,11 @@ public class AuthFilter extends OncePerRequestFilter {
         }
 
 
-        Long id = authService.getAuthenticatedId(req);
-
-
-        if(id == null){
+        HttpSession session = req.getSession();
+        if(session == null || session.getAttribute("userId") == null){
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
-
         chain.doFilter(req, res);
     }
-
-
-
-
-
 }

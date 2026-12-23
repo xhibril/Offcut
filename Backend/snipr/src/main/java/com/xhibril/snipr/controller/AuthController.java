@@ -40,19 +40,19 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse res){
-        return authService.login(request, res);
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest req){
+        return authService.login(request, req);
     }
 
 
-    @PostMapping("/auth/status")
+    @PostMapping("/me")
     public AuthStatusResponse isAuthenticated(HttpServletRequest req){
-        return authService.isAuthenticated(req);
+        return authService.getMe(req);
     }
 
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletResponse res){
-        return accountService.logout(res);
+    public ResponseEntity<Void> logout(HttpServletRequest req){
+        return accountService.logout(req);
     }
 }
