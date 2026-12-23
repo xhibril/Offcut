@@ -29,8 +29,9 @@ const Support = lazy(() => import("./pages/support/Support.jsx"));
 const TermsOfService = lazy(() => import("./pages/legal/Terms.jsx"));
 const PrivacyPolicy = lazy(() => import("./pages/legal/Privacy.jsx"));
 
-
-const ExportData = lazy(() => import("./pages/account-settings/ExportData.jsx"));
+const ExportData = lazy(
+  () => import("./pages/account-settings/ExportData.jsx"),
+);
 
 function App() {
   const [theme, setTheme] = useState(
@@ -62,6 +63,8 @@ function App() {
     authenticated: null,
     user: null,
   });
+
+
 
   let messageTimeout = useRef(null);
 
@@ -110,32 +113,40 @@ function App() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
-            <Route
-              path="/"
-              element={<Landing theme={theme} setTheme={setTheme} />}
-            />
-            <Route
-              path="/support"
-              element={
-                <Support notify={notify} theme={theme} setTheme={setTheme} />
-              }
-            />
+            <Route element={<Default small = {true}/>}>
+              <Route
+                path="/"
+                element={<Landing theme={theme} setTheme={setTheme} />}
+              />
+
+              <Route
+                path="/support"
+                element={
+                  <Support notify={notify} theme={theme} setTheme={setTheme} />
+                }
+              />
+
+              <Route
+                path="/terms"
+                element={<TermsOfService theme={theme} setTheme={setTheme} />}
+              />
+              <Route
+                path="/privacy"
+                element={<PrivacyPolicy theme={theme} setTheme={setTheme} />}
+              />
+              <Route
+                path="/cookies"
+                element={<CookiesPolicy theme={theme} setTheme={setTheme} />}
+              />
+
+
+        
+            </Route>
 
             <Route element={<Default />}>
               <Route element={<AuthGate isAuth={auth.authenticated} />}>
-                <Route
-                  path="/login"
-                  element={<Login notify={notify} setAuth={setAuth} />}
-                />
-                <Route path="/signup" element={<Signup notify={notify} />} />
-                <Route
-                  path="/password/reset"
-                  element={<PasswordReset notify={notify} />}
-                />
-                <Route
-                  path="/verify/email"
-                  element={<VerifyEmail notify={notify} />}
-                />
+             
+               
                 <Route
                   path="/dashboard"
                   element={
@@ -148,7 +159,26 @@ function App() {
                     />
                   }
                 />
+
+
+                       <Route
+                  path="/verify/email"
+                  element={<VerifyEmail notify={notify} />}
+                />
+
+
+                   <Route
+                  path="/login"
+                  element={<Login notify={notify} setAuth={setAuth} />}
+                />
+                <Route path="/signup" element={<Signup notify={notify} />} />
                 <Route
+                  path="/password/reset"
+                  element={<PasswordReset notify={notify} />}
+                />
+
+
+ <Route
                   path="/account/profile"
                   element={
                     <UpdateUsername
@@ -159,7 +189,8 @@ function App() {
                   }
                 />
 
-                <Route
+
+                     <Route
                   path="/account/password"
                   element={<UpdatePassword notify={notify} />}
                 />
@@ -173,21 +204,16 @@ function App() {
                   element={<DeleteAccount notify={notify} setAuth={setAuth} />}
                 />
 
-                <Route path = "/account/data" element={<ExportData notify = {notify}/>}/>
+                <Route
+                  path="/account/data"
+                  element={<ExportData notify={notify} />}
+                />
+
+               
+
+           
               </Route>
             </Route>
-            <Route
-              path="/terms"
-              element={<TermsOfService theme={theme} setTheme={setTheme} />}
-            />
-            <Route
-              path="/privacy"
-              element={<PrivacyPolicy theme={theme} setTheme={setTheme} />}
-            />
-            <Route
-              path="/cookies"
-              element={<CookiesPolicy theme={theme} setTheme={setTheme} />}
-            />
           </Routes>
         </Suspense>
       </BrowserRouter>

@@ -8,6 +8,9 @@ import { ThemeIcon } from "../../ui/SmallComponents";
 import { FiLock, FiUser, FiMail, FiTrash2, 
   FiLogOut } from "react-icons/fi";
   import { Download, CircleHelp, Circle   } from "lucide-react";
+  
+  import { LuChevronsUpDown } from "react-icons/lu";
+
 
 export default function AccountSettings({
   notify,
@@ -153,16 +156,28 @@ export default function AccountSettings({
           e.stopPropagation();
 
           setToggleSettings(!toggleSettings);
-        }}
-      >
-        <span className={styles.profileIcon}> {auth?.user?.username[0]}</span>
+        }}>
 
-        {toggleSideBar && (
-          <div className={styles.accountDetails}>
-            <p className={styles.accountName}>{auth?.user?.username}</p>
-            <p className={styles.accountEmail}>{auth?.user?.email}</p>
-          </div>
-        )}
+
+
+  <div className={styles.accountDetails}>
+     <span className={styles.profileIcon}> {auth?.user?.username[0]}</span>
+     
+
+        {toggleSideBar && 
+ <span className={styles.accountName}>{auth?.user?.username}</span>
+
+         
+        }
+         </div>
+
+
+       {toggleSideBar && 
+         <LuChevronsUpDown className = {styles.arrows}/>}
+
+
+
+
       </div>
     </div>
   );

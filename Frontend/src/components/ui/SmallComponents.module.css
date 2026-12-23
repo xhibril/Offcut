@@ -67,18 +67,21 @@ border:1px solid var(--color-border);
 }
 
 
-
 .back {
   border: transparent;
   background-color: transparent;
   display: flex;
   flex-direction: row;
   justify-content: center;
+  align-self: center;
   gap:.25rem;
   text-decoration: none;
   font-size: .85rem;
   cursor: pointer;
   color: #427ab5;
+  padding-right:.5rem;
+
+
 }
 
 .backArrow {

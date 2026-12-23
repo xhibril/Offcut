@@ -40,6 +40,14 @@ export default function FileEditor({ setFiles, file, notify, page }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(original);
 
   function validateDraft(draft) {
+
+
+    if(!draft.title){
+         notify("File title cannot be empty", "ERROR");
+      return false;
+    }
+
+
     if (draft.title.length > 120) {
       notify("File title cannot be more than 120 characters", "ERROR");
       return false;
@@ -62,7 +70,7 @@ export default function FileEditor({ setFiles, file, notify, page }) {
   const latest = useRef({ dirty, draft, file });
   latest.current = { dirty, draft, file };
 
-  //  save when changing snippets
+  // save when changing snippets
   useEffect(
     () => () => {
       if (latest.current.dirty) {
@@ -77,9 +85,10 @@ export default function FileEditor({ setFiles, file, notify, page }) {
 
   // auto save
   useEffect(() => {
+  const timer = setTimeout(() => {
     if (!dirty || !validateDraft(draft)) return;
 
-    const timer = setTimeout(() => {
+
       const snippet = {
         ...file,
         ...draft,

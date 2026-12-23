@@ -32,6 +32,8 @@ public class SnippetRequests {
 
     public record Update(
             @NotNull(message = "Invalid request") Long id,
+
+            @NotBlank(message = "File title cannot be empty")
             @Size(max = 120, message = "File title cannot be more than 120 characters") String title,
             @Size(max = 100000, message = "File body limit exceeded") String body,
             List<@NotBlank(message = "Enter a tag name")

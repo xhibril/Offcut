@@ -63,7 +63,7 @@ export default function NewItem({
         <input
           className={global.field}
           ref={inputRef}
-          placeholder={creationType === "FOLDER" ? "Folder name" : "File name"}
+        
         />
       </form>
 

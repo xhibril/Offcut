@@ -149,6 +149,19 @@ export default function FolderItem({
         </div>
       </div>
 
+
+           {creationType &&
+        selectedItem?.type === "FOLDER" &&
+        selectedItem?.data?.id === folder.id && (
+          <NewItem
+            creationType={creationType}
+            setCreationType={setCreationType}
+            page={page}
+            inputRef={inputRef}
+            createItem={createItem}
+          />
+        )}
+
       {page.itemActions.includes("openFolders") && isOpen && (
         <>
  
@@ -213,17 +226,7 @@ export default function FolderItem({
         </>
       )}
 
-      {creationType &&
-        selectedItem?.type === "FOLDER" &&
-        selectedItem?.data?.id === folder.id && (
-          <NewItem
-            creationType={creationType}
-            setCreationType={setCreationType}
-            page={page}
-            inputRef={inputRef}
-            createItem={createItem}
-          />
-        )}
+ 
     </div>
   );
 }

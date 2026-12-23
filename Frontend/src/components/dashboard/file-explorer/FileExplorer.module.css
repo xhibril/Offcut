@@ -33,6 +33,10 @@
   gap: 0.25rem;
 }
 
+.addFile {
+  min-width: 0;
+}
+
 .action {
   width: 1.15rem;
   min-width: 1rem;
@@ -107,9 +111,9 @@
   padding: 0.25rem 0 0 0.25rem;
 }
 
-.fileItem,
-.folderItem {
-  padding: 0.2rem 0;
+.folderHeader,
+.fileHeader {
+  margin-bottom: 0.25rem;
 }
 
 .fileHeader,
@@ -171,6 +175,13 @@
   width: .95rem;
 
 }
+
+
+.fileItem,
+.folderItem {
+  padding: 0;
+}
+
 
 
 .itemActions {

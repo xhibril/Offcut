@@ -1,75 +1,78 @@
 .notification {
-    position: fixed;
-    left: 50%;
-    transform: translate(-50%, -30px);
-    opacity: 0;
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    margin-top: .5rem;
-    padding: .7rem 1.5rem;
-    border-radius: .5rem;
-    justify-content: center;
-    align-items: center;
-      transition: all 0.25s ease;
+  position: fixed;
+  right: -50%;
+  bottom: .5rem;
+  opacity: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  padding: 0.35rem 1rem;
+  border-radius: 0.15rem;
+  justify-content: center;
+  align-items: center;
+  max-width: 20rem;
+  transition: all 0.25s ease;
+  background-color: var(--color-bg-card);
 }
 
 .notification.show {
-
-   transform: translate(-50%, 0);
+  bottom: 0.5rem;
+  right: 0.5rem;
   opacity: 1;
-  pointer-events: none;
 }
 
-.textWrapper {
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
+.notificationDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
-.notification p {
-    margin: 0;
-    padding: 0;
+.type {
+  font-weight: bold;
 }
 
-.notifTypeText {
-    font-weight: bold;
+.message {
+  opacity: 0.9;
+  font-size: 0.8rem;
+  overflow-wrap: break-word;
 }
 
-.notifMessage {
-    margin: 0;
-    padding: 0;
-    opacity: .9;
-    font-size: .8rem;
+.icon{
+  width: 1.5rem;
+  height: auto;
+
 }
 
-.notifIcon {
-    width: 1.5rem;
-    height: auto;
-    margin: 0;
+
+.clear {
+    cursor: pointer;
+    font-size: .85rem;
+    margin-top:.25rem;
 }
 
-.notifIcon.success {
-    color: #519A66;
+
+
+
+
+
+.icon.success {
+  color: #519a66;
 }
 
-.notifIcon.error {
-    color: red;
+.icon.error {
+  color: red;
 }
 
 .iconBox {
-    padding: .5rem;
-    border-radius: .6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  padding: 0.5rem;
+  border-radius: 0.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: var(--color-bg);
+
+ 
 }
 
-
-.iconBox.success {
-    box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
-}
-
-.iconBox.error {
-    box-shadow: 0 0 10px rgb(235, 76, 76, 0.5);
-}
