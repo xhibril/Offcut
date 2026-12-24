@@ -55,17 +55,15 @@ function App() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  const [message, setMessage] = useState(null);
-  const [type, setType] = useState(null);
-  const [id, setId] = useState(null);
-
   const [auth, setAuth] = useState({
     authenticated: null,
     user: null,
   });
 
-
-
+ 
+  const [message, setMessage] = useState(null);
+  const [type, setType] = useState(null);
+  const [keyId, setKeyId] = useState(null);
   let messageTimeout = useRef(null);
 
   function notify(message, type) {
@@ -75,7 +73,8 @@ function App() {
 
     setMessage(message);
     setType(type);
-    setId(Date.now());
+    setKeyId(Date.now());
+    
 
     messageTimeout.current = setTimeout(() => {
       setMessage(null);
@@ -108,12 +107,12 @@ function App() {
 
   return (
     <>
-      <Notification message={message} type={type} key={id} />
+      <Notification message={message} type={type} key={keyId} />
 
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
-            <Route element={<Default small = {true}/>}>
+            <Route element={<Default small={true} />}>
               <Route
                 path="/"
                 element={<Landing theme={theme} setTheme={setTheme} />}
@@ -138,15 +137,10 @@ function App() {
                 path="/cookies"
                 element={<CookiesPolicy theme={theme} setTheme={setTheme} />}
               />
-
-
-        
             </Route>
 
             <Route element={<Default />}>
               <Route element={<AuthGate isAuth={auth.authenticated} />}>
-             
-               
                 <Route
                   path="/dashboard"
                   element={
@@ -160,14 +154,12 @@ function App() {
                   }
                 />
 
-
-                       <Route
+                <Route
                   path="/verify/email"
                   element={<VerifyEmail notify={notify} />}
                 />
 
-
-                   <Route
+                <Route
                   path="/login"
                   element={<Login notify={notify} setAuth={setAuth} />}
                 />
@@ -177,8 +169,7 @@ function App() {
                   element={<PasswordReset notify={notify} />}
                 />
 
-
- <Route
+                <Route
                   path="/account/profile"
                   element={
                     <UpdateUsername
@@ -189,8 +180,7 @@ function App() {
                   }
                 />
 
-
-                     <Route
+                <Route
                   path="/account/password"
                   element={<UpdatePassword notify={notify} />}
                 />
@@ -208,10 +198,6 @@ function App() {
                   path="/account/data"
                   element={<ExportData notify={notify} />}
                 />
-
-               
-
-           
               </Route>
             </Route>
           </Routes>

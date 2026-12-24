@@ -1,4 +1,4 @@
-.verify {
+.verifyContainer {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -8,11 +8,9 @@
   gap: var(--space-md);
   background-color: var(--color-bg-card);
 }
-.verifyWrapper p {
-  opacity: 0.8;
-}
 
-.verify a {
+
+.verifyContainer a {
   font-size: 0.9rem;
   cursor: pointer;
   opacity: 0.8;
@@ -35,7 +33,7 @@
 }
 
 @media (max-width: 480px){
-    .verify {
+    .verifyContainer {
         text-align: center;
         padding: var(--space-md);
     }

@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 import global from "../../css/Global.module.css";
 import { useState } from "react";
-import { HandleBack, BackButton } from "../../components/ui/SmallComponents";
+import { BackButton } from "../../components/ui/SmallComponents";
 
 export default function DeleteAccount({ notify, setAuth }) {
   const [confirmDeletion, setConfirmDeletion] = useState(false);
@@ -16,46 +16,43 @@ export default function DeleteAccount({ notify, setAuth }) {
   const nav = useNavigate();
 
   async function deleteAccount() {
-    if(!confirmDeletion){
-        notify("Please confirm account deletion");
-        return;
+    if (!confirmDeletion) {
+      notify("Please confirm account deletion");
+      return;
     }
 
     try {
-        setIsLoading(true);
+      setIsLoading(true);
 
-        const res = await apiFetch("/account", 
-            {
-                method: "DELETE",
-                headers: {"Content-Type" : "application/json"},
-                body: JSON.stringify({password})
+      const res = await apiFetch(
+        "/account",
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        },
+        notify,
+        nav,
+      );
 
-        }, notify, nav)
+      if (!res) {
+        return;
+      }
 
+      if (!res.ok) {
+        const data = await res.json();
+        notify(data.message || "Could not delete account", "ERROR");
+        return;
+      }
 
-        if(!res){
-          return;
-        }
-
-
-        if(!res.ok){
-            const data = await res.json();
-            notify(data.message || "Could not delete account", "ERROR");
-            return;
-        }
-
-
-       setAuth({
-            authenticated: false,
-    user: null,
-       });
-       nav("/", { replace: true });
-
+      setAuth({
+        authenticated: false,
+        user: null,
+      });
+      nav("/", { replace: true });
+    } finally {
+      setIsLoading(false);
     }
-    finally{
-        setIsLoading(false);
-    }
-
   }
 
   return (
@@ -67,7 +64,10 @@ export default function DeleteAccount({ notify, setAuth }) {
         }}
         className={global.formCard}
       >
-        <BrandHeader title="Delete account" description="All account data will be deleted immediately."/>
+        <BrandHeader
+          title="Delete account"
+          description="All account data will be deleted immediately."
+        />
 
         <PasswordField
           title="Password"
@@ -75,26 +75,26 @@ export default function DeleteAccount({ notify, setAuth }) {
           setPassword={setPassword}
         />
 
-   <div style={{ display: "flex", flexDirection: "row", gap:".25rem" }}>
-          <input 
+        <div style={{ display: "flex", flexDirection: "row", gap: ".25rem" }}>
+          <input
             type="checkbox"
             checked={confirmDeletion}
             onChange={(e) => setConfirmDeletion(e.target.checked)}
           />
 
-          <span> Confirm deletion</span>
+          <label> Confirm deletion</label>
         </div>
 
-      
-          <button style={{ backgroundColor: "#e00000", color: "white" }}
-             className={`${global.btn} ${global.btnPrimary} ${global.fullWidthBtn}`}
-            type="submit"
-            disabled={isLoading}
-          >
-            {isLoading ? "Deleting..." : "Delete account"}
-          </button>
-        
-        <BackButton to = "/dashboard"/>
+        <button
+          style={{ backgroundColor: "#e00000", color: "white" }}
+          className={`${global.btn} ${global.btnPrimary} ${global.fullWidthBtn}`}
+          type="submit"
+          disabled={isLoading}
+        >
+          {isLoading ? "Deleting..." : "Delete account"}
+        </button>
+
+        <BackButton to="/dashboard" />
       </form>
     </div>
   );

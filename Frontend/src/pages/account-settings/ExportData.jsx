@@ -45,10 +45,10 @@ export default function ExportData({ notify }) {
         return;
       }
 
-      notify(data.message || 
-        "Your data export will be sent to your email shortly.", "SUCCESS");
-      
-      return;
+      notify(
+        data.message || "Your data export will be sent to your email shortly.",
+        "SUCCESS",
+      );
     } finally {
       setIsLoading(false);
     }

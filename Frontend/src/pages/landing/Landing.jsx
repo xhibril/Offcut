@@ -2,10 +2,10 @@ import styles from "./Landing.module.css";
 import global from "../../css/Global.module.css";
 import { Folder } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Header from "../../components/landing/LandingHeader.jsx";
 import Footer from "../../components/landing/LandingFooter.jsx";
 import { RiFile2Fill } from "react-icons/ri";
+import { Link } from "react-router-dom";
 
 const effectSnippet = `const [value, setValue] = useState(0);
 const [isSaving, setIsSaving] = useState(false);
@@ -93,7 +93,6 @@ export default function Landing({ theme, setTheme }) {
   const [code, setCode] = useState(effectSnippet);
   const [selectedCategory, setSelectedCategory] = useState("organize");
   const [title, setTitle] = useState("useEffect.js");
-  const nav = useNavigate();
 
   return (
     <>
@@ -109,12 +108,13 @@ export default function Landing({ theme, setTheme }) {
               </p>
 
               <div className={styles.heroActions}>
-                <a
+                <Link
                   className={`${global.btn} ${global.btnPrimary} ${styles.action}`}
-                  onClick={() => nav("/dashboard")}
+                  to="/dashboard"
                 >
                   <span> Get started</span>
-                </a>
+                </Link>
+
                 <a
                   className={`${global.btn} ${global.btnSecondary} ${styles.action}`}
                   href="#features"
@@ -255,7 +255,7 @@ export default function Landing({ theme, setTheme }) {
           </div>
         </section>
       </main>
-      <Footer/>
+      <Footer />
     </>
   );
 }

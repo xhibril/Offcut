@@ -2,6 +2,8 @@ package com.xhibril.snipr.model;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -18,6 +20,8 @@ public class User {
 
     private boolean verified;
 
+    Instant lastExport;
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }
@@ -32,5 +36,13 @@ public class User {
     public void setUsername(String username){this.username = username;}
     public String getUsername(){
         return username;
+    }
+
+    public void setLastExport(Instant lastExport){
+        this.lastExport = lastExport;
+    }
+
+    public Instant getLastExport(){
+        return lastExport;
     }
 }

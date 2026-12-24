@@ -50,7 +50,7 @@ public class EmailService {
             e.printStackTrace();
         }
 
-        return ResponseEntity.ok().body(new ApiResponse("Verification link sent"));
+        return ResponseEntity.ok().body(new ApiResponse("Verification email sent"));
     }
 
 

@@ -11,16 +11,13 @@ import {
   CodeField,
   BrandHeader,
   BackButton,
-  HandleBack
+  goToPreviousStep,
 } from "../../components/ui/SmallComponents";
 import apiFetch from "../../components/utils/Api";
 import { useNavigate } from "react-router-dom";
 
-
 export default function PasswordReset({ notify }) {
   const nav = useNavigate();
-
-  const jsonHeaders = { "Content-Type": "application/json" };
 
   const [step, setStep] = useState("EMAIL");
   const [email, setEmail] = useState("");
@@ -29,7 +26,6 @@ export default function PasswordReset({ notify }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [resetToken, setResetToken] = useState("");
-
 
   const steps = ["EMAIL", "CODE", "RESET"];
 
@@ -48,7 +44,7 @@ export default function PasswordReset({ notify }) {
           "/password/reset/init",
           {
             method: "POST",
-            headers: jsonHeaders,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email }),
           },
           notify,
@@ -69,7 +65,7 @@ export default function PasswordReset({ notify }) {
           return;
         }
 
-        notify(data.message, "SUCCESS");
+        notify(data.message || "Verification code has been sent", "SUCCESS");
         setStep("CODE");
         return;
       } finally {
@@ -91,7 +87,7 @@ export default function PasswordReset({ notify }) {
           "/password/reset/verify",
           {
             method: "POST",
-            headers: jsonHeaders,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, code }),
           },
           notify,
@@ -139,7 +135,7 @@ export default function PasswordReset({ notify }) {
           "/password/reset/complete",
           {
             method: "POST",
-            headers: jsonHeaders,
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               email,
               newPassword,
@@ -151,7 +147,9 @@ export default function PasswordReset({ notify }) {
           nav,
         );
 
-        if (!passwordRes) return;
+        if (!passwordRes) {
+          return;
+        }
 
         const data = await passwordRes.json();
 
@@ -163,7 +161,7 @@ export default function PasswordReset({ notify }) {
           return;
         }
 
-        notify(data.message, "SUCCESS");
+        notify(data.message || "Password successfully changed", "SUCCESS");
         setNewPassword("");
         setConfirmPassword("");
         setStep("COMPLETED");
@@ -175,9 +173,9 @@ export default function PasswordReset({ notify }) {
   }
 
   return (
-    <div className={global.mainContainer}>
+    <div className={global.formPage}>
       <form
-        className={`${global.formCard} ${global.glassyBackground}`}
+        className={global.formCard}
         onSubmit={(e) => {
           e.preventDefault();
           resetPassword();
@@ -216,10 +214,9 @@ export default function PasswordReset({ notify }) {
           {isLoading ? "Loading..." : "Continue"}
         </button>
 
-      
-  <BackButton
-    onClick={() => HandleBack(steps, step, setStep, nav, "/login")}
-/>
+        <BackButton
+          onClick={() => goToPreviousStep(steps, step, setStep, nav, "/login")}
+        />
       </form>
     </div>
   );

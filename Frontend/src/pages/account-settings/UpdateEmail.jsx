@@ -7,7 +7,7 @@ import {
 } from "../../components/ui/SmallComponents";
 import apiFetch from "../../components/utils/Api";
 import global from "../../css/Global.module.css";
-import { HandleBack, BackButton } from "../../components/ui/SmallComponents";
+import { BackButton } from "../../components/ui/SmallComponents";
 
 import { DEFAULT_FAILURE_MESSAGE } from "../../components/ui/SmallComponents";
 import { useNavigate } from "react-router-dom";

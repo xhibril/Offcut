@@ -29,6 +29,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.zip.ZipEntry;
@@ -325,6 +326,13 @@ public class AccountService {
                 return ResponseEntity.badRequest().body(new ApiResponse("Incorrect password"));
             }
 
+            if(user.getLastExport() != null){
+                if(!user.getLastExport().isAfter(Instant.now().plus(Duration.ofHours(24)))){
+                    return ResponseEntity.badRequest()
+                            .body(new ApiResponse("You can only export your data once per day."));                }
+            }
+
+
             List<Folder> folders = folderRepo.findByUserIdAndIsDeletedFalse(userId);
             List<Snippet> snippets = snippetRepo.findByUserIdAndIsDeletedFalse(userId);
 
@@ -399,6 +407,9 @@ public class AccountService {
 
 
                 emailService.sendEmail(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(body));
+
+                user.setLastExport(Instant.now());
+                userRepo.save(user);
 
                 return ResponseEntity.ok().body(new ApiResponse("Your data export will be sent to your email shortly"));
     }

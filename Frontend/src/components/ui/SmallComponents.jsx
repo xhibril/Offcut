@@ -95,16 +95,33 @@ export function BrandHeader({ title, description }) {
   );
 }
 
-export function BackButton({to}) {
-  return (
+export function BackButton({to, onClick}) {
+
+  if(onClick){
+
+    return (
+         <button className={styles.back}  type = "button" onClick = {onClick}>
+      <ArrowLeft className={styles.backArrow} />
+      <p>Back</p>
+    </button>
+    )
+
+  } else {
+
+      return (
     <Link className={styles.back}  to={to}>
       <ArrowLeft className={styles.backArrow} />
       <p>Back</p>
     </Link>
   );
+  }
+
+
+
+
 }
 
-export function HandleBack(steps, currentStep, setStep, nav, destination) {
+export function goToPreviousStep(steps, currentStep, setStep, nav, destination) {
   const currentIndex = steps.indexOf(currentStep);
 
   if (currentIndex <= 0) {

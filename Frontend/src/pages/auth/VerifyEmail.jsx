@@ -42,7 +42,7 @@ export default function VerifyEmail({ notify }) {
           return;
         }
 
-        notify(data.message, "SUCCESS");
+        notify(data.message || "Verification email sent", "SUCCESS");
       } finally {
         setIsLoading(false);
       }
@@ -51,7 +51,7 @@ export default function VerifyEmail({ notify }) {
 
   return (
     <main className={global.formPage}>
-      <div className={styles.verify}>
+      <div className={styles.verifyContainer}>
         <h1>Verify your email</h1>
         <p>
           Account activiation link has been sent to the e-mail address your

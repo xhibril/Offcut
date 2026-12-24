@@ -83,6 +83,25 @@ export default function FileEditor({ setFiles, file, notify, page }) {
     [],
   );
 
+
+
+useEffect(() => {
+  if (!dirty) return;
+
+  const handleBeforeUnload = (event) => {
+    event.preventDefault();
+    event.returnValue = "";
+  };
+
+  window.addEventListener("beforeunload", handleBeforeUnload);
+
+  return () => {
+    window.removeEventListener("beforeunload", handleBeforeUnload);
+  };
+}, [dirty]);
+
+
+
   // auto save
   useEffect(() => {
   const timer = setTimeout(() => {
